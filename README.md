@@ -215,3 +215,7 @@ tests/                     unit, integration and UI tests
 - Price coverage depends on shoppers. Products popular in France have hundreds of reports, but many Indian products have none or only a few. The app shows the number of reports and their dates instead of an estimate.
 - Product and nutrition data are crowd-sourced, so occasional errors in the database (a typo in a name, a broken line in an ingredient list) appear as they are. The ingredient list can be edited before decoding.
 - Concern levels reflect regulatory and hazard data, not the amount in a specific product, because labels don't state it.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The data in `data/raw/`, `data/processed/` and `eval/real_labels.jsonl` comes from Open Food Facts and Open Beauty Facts and remains under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/); see [Data sources](#data-sources).

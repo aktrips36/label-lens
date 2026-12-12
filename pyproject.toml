@@ -3,6 +3,7 @@ name = "labellens"
 version = "0.1.0"
 description = "Decode product ingredient labels with grounded, cited RAG explanations"
 readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
     "streamlit>=1.40",
