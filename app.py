@@ -1,6 +1,7 @@
 """LabelLens - Streamlit UI.  Run:  streamlit run app.py"""
 
 import html
+import os
 import sys
 from pathlib import Path
 
@@ -14,6 +15,23 @@ from labellens.samples import SAMPLES  # noqa: E402
 from labellens import scanner  # noqa: E402
 
 st.set_page_config(page_title="LabelLens - ingredient label decoder", page_icon="🔍", layout="wide")
+
+
+def _groq_key_available() -> bool:
+    """Key from the environment / .env, or from Streamlit secrets (Community Cloud)."""
+    if os.getenv("GROQ_API_KEY"):
+        return True
+    try:
+        key = st.secrets.get("GROQ_API_KEY")
+    except Exception:  # noqa: BLE001 - no secrets file configured
+        key = None
+    if key:
+        os.environ["GROQ_API_KEY"] = str(key)
+        return True
+    return False
+
+
+HAS_KEY = _groq_key_available()
 
 CONCERN_STYLE = {
     "high": ("#b42318", "#fef3f2", "High concern"),
@@ -366,8 +384,11 @@ st.caption("Decode ingredient labels: what vague terms like *fragrance*, *flavou
 with st.sidebar:
     st.header("Settings")
     ptype = st.radio("Product type", ["auto", "food", "cosmetic"], format_func=str.capitalize)
-    use_llm = st.toggle("Plain-language AI explanations", value=True, key="use_llm",
+    use_llm = st.toggle("Plain-language AI explanations", value=HAS_KEY, key="use_llm", disabled=not HAS_KEY,
                         help="Off = show knowledge-base evidence only, no LLM call.")
+    if not HAS_KEY:
+        st.caption("AI features are off: no GROQ_API_KEY is configured. Evidence, barcode scanning "
+                   "and prices still work.")
     st.divider()
     st.markdown(
         "**How it works**\n"
@@ -389,8 +410,11 @@ report = None
 with tab_scan:
     report = scan_tab(ptype, use_llm)
 with tab_photo:
+    if not HAS_KEY:
+        st.info("Reading a label photo needs the vision model, which needs a GROQ_API_KEY. "
+                "Paste the ingredients instead, or scan the barcode.")
     up = st.file_uploader("Upload a clear photo of the ingredient list", type=["png", "jpg", "jpeg", "webp"])
-    if up and st.button("Analyze photo", type="primary"):
+    if up and st.button("Analyze photo", type="primary", disabled=not HAS_KEY):
         st.image(up, width=360)
         with st.spinner("Reading the label and checking each ingredient..."):
             try:

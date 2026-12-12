@@ -149,6 +149,20 @@ streamlit run app.py
 
 Docker: `docker build -t labellens . && docker run -p 8501:8501 --env-file .env labellens`
 
+### Deploy on Streamlit Community Cloud (free)
+
+1. At [share.streamlit.io](https://share.streamlit.io), sign in with GitHub and choose **Create app → Deploy a public app from GitHub**.
+2. Repository `<your-user>/label-lens`, branch `main`, main file `app.py`.
+3. Under **Advanced settings**, pick Python **3.12** and paste this into **Secrets**:
+   ```toml
+   GROQ_API_KEY = "your-key"
+   ```
+4. Deploy. The first start takes about 1–2 minutes because it downloads the open data and builds the search
+   index. Dependencies come from `requirements.txt`, and peak memory is about 330 MB.
+
+Without a key the app still runs: the evidence view, barcode scanner and prices work, and the AI explanations
+and label-photo reading are switched off.
+
 Tests and evaluation:
 
 ```bash

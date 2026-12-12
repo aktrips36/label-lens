@@ -1,0 +1,12 @@
+# Runtime dependencies for Streamlit Community Cloud (and plain pip installs).
+# Development extras (pytest, playwright) are in pyproject.toml.
+streamlit==1.68.0
+groq==1.7.0
+python-dotenv==1.2.4
+rank-bm25==0.2.2
+fastembed==0.9.1
+numpy==2.5.5
+pillow==13.0.0
+pyyaml==6.0.4
+zxing-cpp==3.2.2
+pycountry==26.2.16
