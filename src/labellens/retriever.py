@@ -13,6 +13,9 @@ from . import config
 from .kb import Doc, KnowledgeBase
 
 
+EMBED_BATCH_SIZE = 16
+
+
 def tokenize(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
@@ -45,7 +48,9 @@ class HybridRetriever:
     def _embed(self, texts: list[str], query: bool = False) -> np.ndarray:
         if query:  # bge models recommend an instruction prefix for short queries
             texts = [f"Represent this sentence for searching relevant passages: {t}" for t in texts]
-        vecs = np.array(list(self.embedder.embed(texts)), dtype=np.float32)
+        # Small batches keep peak memory low: ONNX attention memory grows with batch size x text length,
+        # and fastembed's default batch of 256 peaked at about 4 GB while building the index.
+        vecs = np.array(list(self.embedder.embed(texts, batch_size=EMBED_BATCH_SIZE)), dtype=np.float32)
         return vecs / np.linalg.norm(vecs, axis=1, keepdims=True)
 
     def _load_or_build_embeddings(self, texts: list[str]) -> np.ndarray:

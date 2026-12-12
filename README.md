@@ -157,8 +157,10 @@ Docker: `docker build -t labellens . && docker run -p 8501:8501 --env-file .env 
    ```toml
    GROQ_API_KEY = "your-key"
    ```
-4. Deploy. The first start takes about 1–2 minutes because it downloads the open data and builds the search
-   index. Dependencies come from `requirements.txt`, and peak memory is about 330 MB.
+   The quotes are required: without them the secrets file is invalid TOML and the key is ignored.
+4. Deploy. The data snapshot and search index are in the repo, so nothing is downloaded or built at startup
+   apart from the small embedding model. Dependencies come from `requirements.txt`, and peak memory is
+   about 330 MB (about 560 MB if the index ever has to be rebuilt).
 
 Without a key the app still runs: the evidence view, barcode scanner and prices work, and the AI explanations
 and label-photo reading are switched off.
@@ -200,6 +202,7 @@ tests/                     unit, integration and UI tests
 - [Open Beauty Facts ingredients taxonomy](https://world.openbeautyfacts.org/) (ODbL), built from the EU [CosIng](https://ec.europa.eu/growth/tools-databases/cosing/) inventory: INCI names, functions and EU Cosmetics Regulation annex entries. Each fact links to the ingredient's CosIng page and states the record date, because some records are out of date (for example, the zinc pyrithione record predates the 2022 EU ban). Curated entries always take priority.
 - [Open Food Facts ingredients taxonomy](https://world.openfoodfacts.org/) (ODbL): ordinary food ingredients and their parent categories
 - Barcode scanner: [Open Food Facts](https://world.openfoodfacts.org/) / [Open Beauty Facts](https://world.openbeautyfacts.org/) product API (ODbL), [Open Prices](https://prices.openfoodfacts.org/) (ODbL), [OpenStreetMap Nominatim](https://nominatim.org/) (store states, at most 1 request per second, cached), [Frankfurter](https://frankfurter.dev/) (ECB reference rates). Barcodes are decoded locally with [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp).
+- `data/raw/` is a snapshot of the Open Food Facts / Open Beauty Facts taxonomies above (ODbL), committed with the prebuilt index `data/processed/embeddings.npz` so that the app starts quickly and results are reproducible. Delete `data/raw/` and run `python scripts/build_index.py` to refresh them.
 - `eval/real_labels.jsonl`: ingredient lists from Open Food Facts / Open Beauty Facts products (ODbL), with a link to each product
 - Curated entries cite primary sources: EFSA scientific opinions, WHO fact sheets and guidelines, the IARC classification list, US FDA pages, EU regulations (1333/2008, 1334/2008, 1169/2011, 1223/2009 and later amendments), peer-reviewed studies (McCann 2007, Chassaing 2015, Matta 2020)
 

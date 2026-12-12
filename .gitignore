@@ -5,6 +5,8 @@ __pycache__/
 .pytest_cache/
 htmlcov/
 .coverage
-data/raw/
 eval/results/*.json
-data/processed/
+# Data snapshot (data/raw) and the prebuilt index are committed so deployments start fast and
+# results are reproducible. Only the local caches below are ignored.
+data/processed/*
+!data/processed/embeddings.npz
