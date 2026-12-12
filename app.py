@@ -30,10 +30,15 @@ st.markdown(
     """
 <style>
 .badge {display:inline-block;padding:2px 10px;border-radius:999px;font-size:0.78rem;font-weight:600;margin-right:6px}
-.card {border:1px solid #eaecf0;border-left-width:6px;border-radius:10px;padding:14px 18px;margin-bottom:12px;background:white}
-.card h4 {margin:0 0 4px 0;font-size:1.05rem}
-.muted {color:#667085;font-size:0.85rem}
-.chem {display:inline-block;background:#f2f4f7;border-radius:6px;padding:1px 8px;margin:2px 4px 2px 0;font-size:0.85rem}
+/* Cards inherit the theme's text colour and use a translucent background, so they stay
+   readable in both light and dark mode (contrast checked against WCAG AA in both). */
+.card {border:1px solid rgba(128,128,128,0.25);border-left-width:6px;border-radius:10px;padding:14px 18px;
+       margin-bottom:12px;background:rgba(128,128,128,0.06);color:inherit}
+.card h4 {margin:0 0 4px 0;font-size:1.05rem;color:inherit}
+.card p, .card li, .card b, .card i {color:inherit}
+.muted {color:inherit;opacity:0.78;font-size:0.85rem}
+.chem {display:inline-block;background:rgba(128,128,128,0.16);color:inherit;border-radius:6px;padding:1px 8px;
+       margin:2px 4px 2px 0;font-size:0.85rem}
 sup a {text-decoration:none}
 </style>
 """,
