@@ -1,5 +1,7 @@
 # 🔍 LabelLens: decode what's really in your product
 
+**Live demo: [label-lens-main.streamlit.app](https://label-lens-main.streamlit.app/)** (free hosting, so the first visit after a quiet period can take a minute to wake up)
+
 Photograph an ingredient label and LabelLens tells you what each ingredient is. Vague terms such as
 **"fragrance"**, **"permitted emulsifiers"**, **"Class II preservative (211)"** or **"added flavours"** are
 expanded into the chemicals companies usually use. For each one you get its effects on the body and its
