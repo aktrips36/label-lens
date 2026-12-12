@@ -368,7 +368,7 @@ entries:
     type: category
     domain: food
     name: Hydrogenated / interesterified vegetable fat
-    aliases: [hydrogenated vegetable fat, hydrogenated vegetable oil, partially hydrogenated, hydrogenated fat, vanaspati, shortening, interesterified vegetable fat, interesterified fat, bakery shortening, margarine]
+    aliases: [hydrogenated vegetable fat, hydrogenated vegetable oil, hydrogenated oil, hydrogenated fats, partially hydrogenated, hydrogenated fat, vanaspati, shortening, interesterified vegetable fat, interesterified fat, bakery shortening, margarine]
     description: Liquid oil processed into a solid fat for baking and frying.
     common_chemicals:
       - {name: Trans fatty acids (elaidic acid), note: produced by partial hydrogenation}

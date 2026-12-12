@@ -20,6 +20,7 @@ CONCERN_STYLE = {
     "low": ("#067647", "#ecfdf3", "Low concern"),
     "unknown": ("#475467", "#f2f4f7", "Not in knowledge base"),
 }
+NO_DATA_LABEL = "No concern data"  # found in an imported list, but no hazard or regulatory data
 BASIS_LABEL = {
     "disclosed": "Disclosed on the label",
     "commonly_used": "Commonly used for this term - not confirmed for this product",
@@ -51,8 +52,10 @@ def warm_up():
     return get_resolver()
 
 
-def badge(concern: str) -> str:
+def badge(concern: str, found: bool = True) -> str:
     fg, bg, label = CONCERN_STYLE[concern]
+    if concern == "unknown" and found:
+        label = NO_DATA_LABEL
     return f'<span class="badge" style="color:{fg};background:{bg}">{label}</span>'
 
 
@@ -74,7 +77,11 @@ def render_card(card):
     ev_by_id = {e.id: e for e in card.evidence}
     parts = [f'<div class="card" style="border-left-color:{fg}">']
     parts.append(f"<h4>{html.escape(card.plain_name)}</h4>")
-    parts.append(badge(card.concern))
+    parts.append(badge(card.concern, found=card.match_method != "none"))
+    if card.match_method == "partial":
+        parts.append('<span class="badge" style="color:#475467;background:#f2f4f7" '
+                     'title="Matched on part of the name, e.g. low-fat cocoa powder -> cocoa powder">'
+                     'Approximate match</span>')
     if card.is_vague:
         parts.append('<span class="badge" style="color:#5925dc;background:#f4f3ff">Vague label term</span>')
     parts.append(f'<div class="muted">On label: <i>{html.escape(card.label_text)}</i></div>')

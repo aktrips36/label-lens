@@ -102,6 +102,39 @@ class Resolver:
                     return self._prefer(in_domain, domain)
         return None
 
+    def match_imported(self, name: str, domain: str, partial: bool) -> Doc | None:
+        """Tier-2 lookup in the imported ingredient lists.
+
+        exact:   the whole name is a known ingredient ("Glycol Distearate"); other-domain match allowed.
+        partial: the longest known ingredient phrase inside the name ("Freeze Dried Fruit" -> "dried fruit"),
+                 same domain only.
+        """
+        index = self.kb.by_alias_extra
+        n = singular(normalize(name))
+        if not n or not index:
+            return None
+
+        def pick(docs, allow_other_domain):
+            in_domain = [d for d in docs if d.domain in (domain, "any")]
+            return (in_domain or (docs if allow_other_domain else [None]))[0]
+
+        if not partial:
+            return pick(index[n], True) if n in index else None
+        # Partial matching is food-only: a manual review found it right for only 3 of 14 cosmetic
+        # names (INCI names are compositional, so a part is usually a different substance), and
+        # compound phrases ("Nuts & Seeds") match just one of their parts.
+        if domain == "cosmetic" or " and " in f" {n} ":
+            return None
+        words = n.split()
+        for size in range(min(len(words) - 1, self.kb.max_extra_words), 0, -1):
+            for start in range(len(words) - size + 1):
+                phrase = " ".join(words[start:start + size])
+                if len(phrase) >= 4 and phrase in index:
+                    doc = pick(index[phrase], False)
+                    if doc:
+                        return doc
+        return None
+
     def _resolve_code(self, code: str) -> Resolution:
         docs = self.kb.lookup_code(code)
         label = code.upper() if code.startswith("ci") else f"INS/E {code}"
@@ -132,9 +165,15 @@ class Resolver:
             r = code_hits[0]
             return Resolution(ing, r.doc, "code", related=r.related)
 
+        if doc := self.match_imported(ing.name, domain, partial=False):
+            return Resolution(ing, doc, "lookup", disclosed=disclosed)
+
         hits = self.retriever.search(ing.name, k=5, domain=domain) if ing.name else []
         if hits and hits[0].similarity >= config.SEARCH_MIN_SIMILARITY:
             return Resolution(ing, hits[0].doc, "search", disclosed=disclosed,
                               similarity=hits[0].similarity, candidates=hits)
+        if doc := self.match_imported(ing.name, domain, partial=True):
+            return Resolution(ing, doc, "partial", disclosed=disclosed,
+                              similarity=hits[0].similarity if hits else None, candidates=hits)
         return Resolution(ing, None, "none", disclosed=disclosed, candidates=hits,
                           similarity=hits[0].similarity if hits else None)

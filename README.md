@@ -45,12 +45,17 @@ It works for food (E/INS codes, Indian FSSAI-style labels) and cosmetics (INCI n
      ┌──────────────── resolver ───────────────────────────────────────────┐
      │ 1. code lookup     E211 / INS 503(ii) / CI 77891 → exact entry      │
      │ 2. alias match     "parfum", "class II preservative", plurals       │
-     │ 3. hybrid search   BM25 + bge-small embeddings, fused with RRF,     │
+     │ 3. imported lookup exact name in 27.5k CosIng / food ingredients    │
+     │ 4. hybrid search   BM25 + bge-small embeddings, fused with RRF,     │
      │                    accepted only above a cosine-similarity cutoff   │
+     │ 5. partial lookup  food only: "low fat cocoa powder" → cocoa powder │
      └─────────────────────────────────────────────────────────────────────┘
                                             │
-              knowledge base: 799 entries ──┤ 724 Open Food Facts additives (EFSA ADI, overexposure)
+     tier 1 (searched, 799) ────────────────┤ 724 Open Food Facts additives (EFSA ADI, overexposure)
                                             │ 75 curated entries, 35 cited sources
+     tier 2 (name lookup, 27,527) ──────────┤ 21.6k cosmetic ingredients from EU CosIng (via Open
+                                            │ Beauty Facts): functions, EU Annex II–VI status
+                                            │ 5.9k food ingredients from Open Food Facts
                                             ▼
                        numbered evidence [E1..En] per ingredient
                                             │
@@ -86,6 +91,22 @@ All numbers come from `python eval/run_eval.py all` (details in [eval/RESULTS.md
 
 The label photos in the reading test are *rendered* from text with noise added, not real phone photos.
 
+**Coverage on real products.** The ingredient lists of the 200 most-scanned products on Open Food Facts
+(India and UK) and Open Beauty Facts contain 2,925 ingredients. The share that resolves to a
+knowledge-base entry:
+
+| Knowledge base | All | Food | Cosmetic |
+|---|---|---|---|
+| Curated + additives (799 entries) | 61.7% | 69.1% | 58.5% |
+| **+ imported ingredient lists (28k entries)** | **90.2%** | **90.4%** | **90.1%** |
+
+Coverage is not accuracy, so 80 randomly sampled imported matches were checked by hand. All 80 named the
+right ingredient or an accurate parent, such as *low-fat cocoa powder* → *cocoa powder*
+([eval/import_review.json](eval/import_review.json)). An earlier review found that partial matching on
+cosmetic INCI names was mostly wrong, because a fragment of a chemical name is usually a different
+substance. Partial matching is therefore food-only. Adding the imports did not change any result on the
+36 test labels.
+
 ## Quick start
 
 ```bash
@@ -107,9 +128,11 @@ Docker: `docker build -t labellens . && docker run -p 8501:8501 --env-file .env 
 Tests and evaluation:
 
 ```bash
-pytest                                    # 27 tests, including a headless UI test (no API calls)
+pytest                                    # 33 tests, including a headless UI test (no API calls)
 python eval/run_eval.py retrieval         # offline
-python eval/run_eval.py resolution        # offline
+python eval/run_eval.py resolution        # offline, with and without the imports
+python eval/run_eval.py coverage          # offline, on eval/real_labels.jsonl
+python eval/fetch_real_labels.py          # re-download the real-label snapshot
 python eval/run_eval.py ocr --limit 36    # uses Groq
 python eval/run_eval.py grounding --limit 12
 python scripts/check_sources.py           # checks that every cited source URL still works
@@ -121,7 +144,7 @@ python scripts/check_sources.py           # checks that every cited source URL s
 app.py                     Streamlit UI
 src/labellens/
   parser.py                ingredient-list parser (no LLM)
-  kb.py                    knowledge base: Open Food Facts + curated YAML
+  kb.py                    knowledge base: curated YAML, OFF additives, CosIng and food ingredient imports
   retriever.py             BM25 + dense hybrid retrieval (RRF)
   resolver.py              code → alias → search resolution, food/cosmetic detection
   explainer.py             evidence building, LLM prompting, citation validation
@@ -135,10 +158,13 @@ tests/                     unit, integration and UI tests
 ## Data sources
 
 - [Open Food Facts additives taxonomy](https://world.openfoodfacts.org/) (ODbL): E-numbers, classes, EFSA evaluation links, ADI and overexposure flags
+- [Open Beauty Facts ingredients taxonomy](https://world.openbeautyfacts.org/) (ODbL), built from the EU [CosIng](https://ec.europa.eu/growth/tools-databases/cosing/) inventory: INCI names, functions and EU Cosmetics Regulation annex entries. Each fact links to the ingredient's CosIng page and states the record date, because some records are out of date (for example, the zinc pyrithione record predates the 2022 EU ban). Curated entries always take priority.
+- [Open Food Facts ingredients taxonomy](https://world.openfoodfacts.org/) (ODbL): ordinary food ingredients and their parent categories
+- `eval/real_labels.jsonl`: ingredient lists from Open Food Facts / Open Beauty Facts products (ODbL), with a link to each product
 - Curated entries cite primary sources: EFSA scientific opinions, WHO fact sheets and guidelines, the IARC classification list, US FDA pages, EU regulations (1333/2008, 1334/2008, 1169/2011, 1223/2009 and later amendments), peer-reviewed studies (McCann 2007, Chassaing 2015, Matta 2020)
 
 ## Limitations and next steps
 
-- The knowledge base is curated by hand. Ingredients it doesn't contain are shown as *not found* rather than guessed (0% false matches in the evaluation), but coverage of rarer cosmetic ingredients is limited.
-- The test labels were written for this project, not collected from real packaging. The next step is evaluating on real photographed labels (Open Food Facts product images are a good source).
+- Health effects come only from the 799 curated and additive entries. The imported ingredients add identification, function and EU regulatory status, but most have no hazard data, so the app shows *No concern data* rather than implying they are safe. Ingredients that are still unmatched (9.8% on real products) are shown as *not found* rather than guessed.
+- The resolution test labels were written for this project. Real products are used for the coverage test, but their ingredient text comes from the database, not from photos taken for this project.
 - Concern levels reflect regulatory and hazard data, not the amount in a specific product, because labels don't state it.

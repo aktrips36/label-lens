@@ -27,9 +27,16 @@ sys.path.insert(0, str(ROOT / "src"))
 from labellens import config  # noqa: E402
 from labellens.kb import code_candidates, normalize  # noqa: E402
 from labellens.parser import parse_ingredients  # noqa: E402
+from labellens.kb import load_kb  # noqa: E402
 from labellens.pipeline import analyze_text, get_resolver  # noqa: E402
+from labellens.resolver import Resolver  # noqa: E402
 
 RESULTS = ROOT / "eval" / "results"
+
+
+def resolver_without_imports() -> Resolver:
+    """Tier 1 only (curated + additives), i.e. the knowledge base before the ingredient-list imports."""
+    return Resolver(load_kb(include_imports=False), get_resolver().retriever)
 
 
 def load_jsonl(name):
@@ -93,7 +100,13 @@ def _code_resolved(res, code):
 
 
 def eval_resolution():
-    resolver = get_resolver()
+    out = {"without_imports": _resolution(resolver_without_imports(), imports=False),
+           "with_imports": _resolution(get_resolver(), imports=True)}
+    save("resolution", out)
+    return out
+
+
+def _resolution(resolver, imports: bool):
     labels = load_jsonl("labels.jsonl")
     found = correct = total = 0
     kb_items = kb_correct = 0
@@ -112,9 +125,10 @@ def eval_resolution():
                 continue
             found += 1
             got = r.doc.id if r.doc else None
-            ok = (got in g["doc"]) if g["doc"] else got is None
+            expected = g["doc"] or (g.get("doc_with_imports", []) if imports else [])
+            ok = (got in expected) if expected else got is None
             correct += ok
-            if g["doc"]:
+            if expected:
                 kb_items += 1
                 kb_correct += ok
                 by_method.setdefault(r.method, []).append(int(ok))
@@ -122,7 +136,7 @@ def eval_resolution():
                 none_items += 1
                 false_matches += got is not None
             if not ok:
-                errors.append({"label": lab["id"], "item": g["item"], "expected": g["doc"], "got": got,
+                errors.append({"label": lab["id"], "item": g["item"], "expected": expected, "got": got,
                                "method": r.method, "similarity": r.similarity})
             for c in g.get("codes", []):
                 codes_total += 1
@@ -142,14 +156,72 @@ def eval_resolution():
         "ms_per_label": elapsed * 1000 / len(labels),
         "errors": errors,
     }
-    save("resolution", out)
-    print(f"\nResolution on {len(labels)} held-out labels, {total} annotated ingredients")
+    mode = "with imports" if imports else "without imports"
+    print(f"\nResolution ({mode}) on {len(labels)} held-out labels, {total} annotated ingredients")
     for k in ("parse_recall", "resolution_accuracy", "accuracy_on_known_ingredients",
               "false_match_rate_on_unknown", "disclosed_code_accuracy", "ms_per_label"):
         print(f"  {k:32} {out[k]:.3f}")
     print("  by method:", {m: f"{v['acc']:.2f} (n={v['n']})" for m, v in out["accuracy_by_method"].items()})
     for e in errors:
         print("  x", e)
+    return out
+
+
+# ----------------------------------------------------------------------------- coverage on real labels
+
+def eval_coverage(sample_size: int = 80):
+    """How many ingredients on real product labels can be resolved at all, before vs after imports.
+
+    Coverage is not accuracy, so a random sample of imported matches is saved for manual review
+    (eval/results/import_sample.json); its verdicts live in eval/import_review.json.
+    """
+    labels = load_jsonl("real_labels.jsonl")
+    configs = {"without_imports": resolver_without_imports(), "with_imports": get_resolver()}
+    out, imported = {}, []
+    for name, resolver in configs.items():
+        stats = {"food": [0, 0], "cosmetic": [0, 0]}
+        methods: dict[str, int] = {}
+        for lab in labels:
+            for ing in parse_ingredients(lab["text"]):
+                if not ing.name and not ing.codes:
+                    continue
+                r = resolver.resolve(ing, lab["domain"])
+                stats[lab["domain"]][1] += 1
+                stats[lab["domain"]][0] += r.doc is not None
+                methods[r.method] = methods.get(r.method, 0) + 1
+                if name == "with_imports" and r.method in ("lookup", "partial"):
+                    imported.append({"label": lab["id"], "domain": lab["domain"], "ingredient": ing.name,
+                                     "method": r.method, "matched": r.doc.name, "doc": r.doc.id})
+        found = sum(v[0] for v in stats.values())
+        total = sum(v[1] for v in stats.values())
+        out[name] = {
+            "coverage": found / total,
+            "food_coverage": stats["food"][0] / stats["food"][1],
+            "cosmetic_coverage": stats["cosmetic"][0] / stats["cosmetic"][1],
+            "ingredients": total,
+            "methods": methods,
+        }
+    out["labels"] = len(labels)
+    rng = random.Random(2026)  # fresh seed: earlier samples were used to design the matching rules
+    sample = rng.sample(imported, min(sample_size, len(imported)))
+    (RESULTS / "import_sample.json").parent.mkdir(parents=True, exist_ok=True)
+    (RESULTS / "import_sample.json").write_text(json.dumps(sample, indent=1), encoding="utf-8")
+    review = ROOT / "eval" / "import_review.json"
+    if review.exists():
+        verdicts = json.loads(review.read_text(encoding="utf-8"))["items"]
+        judged = [v for v in verdicts if v.get("correct") is not None]
+        if judged:
+            out["import_precision_manual"] = sum(v["correct"] for v in judged) / len(judged)
+            out["import_precision_n"] = len(judged)
+    save("coverage", out)
+    print(f"\nCoverage on {len(labels)} real labels ({out['with_imports']['ingredients']} ingredients)")
+    for name in configs:
+        o = out[name]
+        print(f"  {name:16} all {o['coverage']:.1%}  food {o['food_coverage']:.1%}  "
+              f"cosmetic {o['cosmetic_coverage']:.1%}  methods {o['methods']}")
+    if "import_precision_manual" in out:
+        print(f"  manual precision of imported matches: {out['import_precision_manual']:.1%} "
+              f"(n={out['import_precision_n']})")
     return out
 
 
@@ -297,14 +369,36 @@ def write_markdown():
             lines.append(f"| {m} | {v['hit@1']:.2f} | {v['hit@3']:.2f} | {v['hit@5']:.2f} | {v['mrr']:.2f} |")
         lines.append("")
     if r := load("resolution"):
-        lines += [f"## Ingredient resolution: {r['labels']} labels, {r['gold_ingredients']} annotated ingredients", "",
-                  "| Metric | Value |", "|---|---|",
-                  f"| Parse recall | {r['parse_recall']:.1%} |",
-                  f"| Resolution accuracy (all) | {r['resolution_accuracy']:.1%} |",
-                  f"| Accuracy on ingredients in the knowledge base | {r['accuracy_on_known_ingredients']:.1%} |",
-                  f"| False-match rate on ingredients *not* in the knowledge base | {r['false_match_rate_on_unknown']:.1%} |",
-                  f"| Disclosed E/INS code resolution ({r['codes_checked']} codes) | {r['disclosed_code_accuracy']:.1%} |",
-                  f"| Time per label (parse + resolve) | {r['ms_per_label']:.0f} ms |", ""]
+        a, b = r["without_imports"], r["with_imports"]
+        lines += [f"## Ingredient resolution: {a['labels']} labels, {a['gold_ingredients']} annotated ingredients", "",
+                  "The 9 items that are not additives or curated entries (potato, pork, yeast, ...) count as correct "
+                  "when they are *not* matched without the imports, and when they match the right imported entry "
+                  "with them.", "",
+                  "| Metric | Curated + additives | + imported ingredient lists |", "|---|---|---|",
+                  f"| Parse recall | {a['parse_recall']:.1%} | {b['parse_recall']:.1%} |",
+                  f"| Resolution accuracy (all) | {a['resolution_accuracy']:.1%} | {b['resolution_accuracy']:.1%} |",
+                  f"| Accuracy on ingredients with an expected entry | {a['accuracy_on_known_ingredients']:.1%} "
+                  f"| {b['accuracy_on_known_ingredients']:.1%} |",
+                  f"| False matches on items with no entry | {a['false_match_rate_on_unknown']:.1%} "
+                  f"({a['unknown_ingredients']} items) | n/a ({b['unknown_ingredients']} items) |",
+                  f"| Disclosed E/INS code resolution ({a['codes_checked']} codes) | {a['disclosed_code_accuracy']:.1%} "
+                  f"| {b['disclosed_code_accuracy']:.1%} |",
+                  f"| Time per label (parse + resolve) | {a['ms_per_label']:.0f} ms | {b['ms_per_label']:.0f} ms |", ""]
+    if r := load("coverage"):
+        a, b = r["without_imports"], r["with_imports"]
+        lines += [f"## Coverage on real products: {r['labels']} labels, {b['ingredients']} ingredients", "",
+                  "Ingredient lists of the most-scanned products on Open Food Facts (India, UK) and Open Beauty Facts "
+                  "(`eval/real_labels.jsonl`). Coverage = share of ingredients that resolve to any knowledge-base "
+                  "entry; it is not accuracy, so imported matches were also checked by hand.", "",
+                  "| Knowledge base | All | Food | Cosmetic |", "|---|---|---|---|",
+                  f"| Curated + additives (799 entries) | {a['coverage']:.1%} | {a['food_coverage']:.1%} "
+                  f"| {a['cosmetic_coverage']:.1%} |",
+                  f"| + imported ingredient lists | {b['coverage']:.1%} | {b['food_coverage']:.1%} "
+                  f"| {b['cosmetic_coverage']:.1%} |", ""]
+        if "import_precision_manual" in r:
+            lines += [f"Manual check of {r['import_precision_n']} randomly sampled imported matches: "
+                      f"{r['import_precision_manual']:.0%} named the right ingredient (`eval/import_review.json`). "
+                      "Most imported entries carry no hazard data, so they show as *No concern data*.", ""]
     if r := load("ocr"):
         lines += [f"## Label reading (vision model `{r['model']}`): {r['labels']} rendered label photos", "",
                   "| Metric | Value |", "|---|---|",
@@ -327,13 +421,15 @@ def write_markdown():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("task", choices=["retrieval", "resolution", "ocr", "grounding", "all", "report"])
+    ap.add_argument("task", choices=["retrieval", "resolution", "coverage", "ocr", "grounding", "all", "report"])
     ap.add_argument("--limit", type=int, default=12)
     a = ap.parse_args()
     if a.task in ("retrieval", "all"):
         eval_retrieval()
     if a.task in ("resolution", "all"):
         eval_resolution()
+    if a.task in ("coverage", "all"):
+        eval_coverage()
     if a.task in ("ocr", "all"):
         eval_ocr(a.limit)
     if a.task in ("grounding", "all"):

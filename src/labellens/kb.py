@@ -69,8 +69,8 @@ def normalize_code(code: str) -> str:
 
 
 def singular(text: str) -> str:
-    """Crude plural folding per word: colours -> colour, pectins -> pectin (not 'glass', 'gas')."""
-    return " ".join(w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith(("ss", "us", "is")) else w
+    """Crude plural folding per word: colours -> colour, oats -> oat (not 'glass', 'gas', 'plus')."""
+    return " ".join(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")) else w
                     for w in text.split())
 
 
@@ -203,12 +203,145 @@ def load_off_additives() -> list[Doc]:
     return docs
 
 
+# --------------------------------------------------------------------------- imported (tier 2) sources
+
+EU_COSMETICS_REG = {
+    "title": "Regulation (EC) No 1223/2009 on cosmetic products",
+    "url": "https://eur-lex.europa.eu/eli/reg/2009/1223/oj",
+}
+ANNEX_MEANING = {
+    "II": "Annex II (substances prohibited in cosmetic products)",
+    "III": "Annex III (substances allowed only with restrictions, such as concentration limits or warnings)",
+    "IV": "Annex IV (approved colourants)",
+    "V": "Annex V (approved preservatives, with conditions)",
+    "VI": "Annex VI (approved UV filters, with conditions)",
+}
+_ANNEX_REF = re.compile(r"\b(VI|IV|V|III|II)/(\d+[a-z]?)\b")
+
+
+def _display_name(name: str) -> str:
+    """'GLYCOL DISTEARATE' -> 'Glycol Distearate'; keeps 'PEG-100', 'EDTA', 'CI 77891' upper-case."""
+    if not name.isupper():
+        return name
+    return " ".join(w if (any(ch.isdigit() for ch in w) or len(w) <= 4 and w.isalpha() and w in
+                          {"PEG", "PPG", "EDTA", "CI", "BHT", "BHA", "DEA", "MEA", "TEA", "PVP", "HDI"})
+                    else w.capitalize() for w in name.split())
+
+
+def load_obf_ingredients() -> list[Doc]:
+    """Cosmetic ingredients from Open Beauty Facts, whose taxonomy is built from the EU CosIng inventory."""
+    if not config.OBF_INGREDIENTS_FILE.exists():
+        _download(config.OBF_INGREDIENTS_URL, config.OBF_INGREDIENTS_FILE)
+    data = json.loads(config.OBF_INGREDIENTS_FILE.read_text(encoding="utf-8"))
+    docs = []
+    for key, v in data.items():
+        raw_name = _en(v.get("name", {}))
+        if not raw_name or not key.startswith("en:"):
+            continue
+        name = _display_name(raw_name.strip())
+        ref = _en(v.get("cosing", {}))
+        date = (_en(v.get("inci_update_date", {})) or "")[-4:]
+        record = f"CosIng record {ref}" + (f", dated {date}" if date else "")
+        cosing_src = {
+            "title": f"EU CosIng: {name}" + (f" (record dated {date})" if date else ""),
+            "url": f"https://ec.europa.eu/growth/tools-databases/cosing/details/{ref}" if ref
+            else "https://ec.europa.eu/growth/tools-databases/cosing/",
+        }
+        obf_src = {"title": "Open Beauty Facts ingredients taxonomy (from CosIng)",
+                   "url": f"https://world.openbeautyfacts.org/facets/ingredients/{key[3:]}"}
+        functions = [f.strip().replace("en:", "").replace("-", " ")
+                     for f in (_en(v.get("inci_functions", {})) or "").split(",") if f.strip()]
+        facts = []
+        role = f"Cosmetic ingredient used for {', '.join(functions)}" if functions else "Cosmetic ingredient"
+        facts.append(Fact("description", f"{name}: {role.lower()}.", [cosing_src, obf_src]))
+        desc = _en(v.get("inci_description", {}))
+        if desc and desc.strip().lower() != raw_name.strip().lower():
+            facts.append(Fact("description", f"Chemical description: {desc.strip()}.", [cosing_src]))
+
+        restriction = (_en(v.get("inci_restriction", {})) or "").replace("‚", ",")
+        annexes = _ANNEX_REF.findall(restriction)
+        for annex, entry in annexes:
+            facts.append(Fact(
+                "regulation",
+                f"Listed in {ANNEX_MEANING[annex]} of the EU Cosmetics Regulation, entry {entry} ({record}).",
+                [cosing_src, EU_COSMETICS_REG],
+            ))
+        note = _ANNEX_REF.sub(" ", restriction).strip(" ,;")
+        if note and annexes:
+            facts.append(Fact("regulation", f"EU restriction details: {' '.join(note.split())} ({record}).",
+                              [cosing_src]))
+
+        found = {a for a, _ in annexes}
+        if "II" in found:
+            concern, reason = "high", f"Listed as prohibited (Annex II) in the EU Cosmetics Regulation ({record})."
+        elif "III" in found:
+            concern, reason = "moderate", f"Allowed only with restrictions (Annex III) in the EU ({record})."
+        elif found & {"IV", "V", "VI"}:
+            concern, reason = "low", f"On an EU approved list with conditions ({record})."
+        else:
+            concern, reason = "unknown", "No EU restriction recorded and no hazard data in the knowledge base."
+        aliases = {normalize(raw_name)}
+        if inn := _en(v.get("inn-name", {})):
+            aliases.add(normalize(inn))
+        docs.append(Doc(
+            id=f"obf_{key[3:]}", type="cosmetic_ingredient", domain="cosmetic", name=name,
+            aliases=sorted(a for a in aliases if a), codes=[], concern=concern, concern_reason=reason,
+            facts=facts, role=role,
+        ))
+    return docs
+
+
+def load_off_ingredients() -> list[Doc]:
+    """Ordinary food ingredients (not additives) from the Open Food Facts ingredients taxonomy."""
+    if not config.OFF_INGREDIENTS_FILE.exists():
+        _download(config.OFF_INGREDIENTS_URL, config.OFF_INGREDIENTS_FILE)
+    data = json.loads(config.OFF_INGREDIENTS_FILE.read_text(encoding="utf-8"))
+
+    def readable(cid: str) -> str:
+        entry = data.get(cid, {})
+        return _en(entry.get("name", {})) or cid.split(":", 1)[-1].replace("-", " ")
+
+    docs = []
+    for key, v in data.items():
+        name = _en(v.get("name", {}))
+        if not name or not key.startswith("en:") or "e_number" in v or "additives_classes" in v:
+            continue  # additives are already covered by the additives taxonomy
+        src = {"title": "Open Food Facts ingredients taxonomy",
+               "url": f"https://world.openfoodfacts.org/facets/ingredients/{key[3:]}"}
+        parents = [readable(p) for p in v.get("parents", [])][:3]
+        role = "Food ingredient" + (f" (a type of {', '.join(parents)})" if parents else "")
+        facts = [Fact("description", f"{name.capitalize()}: {role.lower()}.", [src])]
+        desc = _en(v.get("description", {}))
+        if desc:
+            facts.append(Fact("description", desc.strip()[:300], [src]))
+        diet = [f"{k}: {_en(v[k])}" for k in ("vegan", "vegetarian") if _en(v.get(k, {}))]
+        if diet:
+            facts.append(Fact("description", "Diet suitability (Open Food Facts): " + "; ".join(diet) + ".", [src]))
+        docs.append(Doc(
+            id=f"offing_{key[3:]}", type="ingredient", domain="food", name=name.capitalize(),
+            aliases=[normalize(name)], codes=[], concern="unknown",
+            concern_reason="Ordinary food ingredient; the knowledge base has no additive or hazard data for it.",
+            facts=facts, role=role,
+        ))
+    return docs
+
+
 # --------------------------------------------------------------------------- KB object
 
 class KnowledgeBase:
-    def __init__(self, docs: list[Doc]):
+    """Tier 1 (curated + additives) is searched first and indexed for hybrid search.
+    Tier 2 (imported ingredient lists) is used only for name lookups when tier 1 has no match."""
+
+    def __init__(self, docs: list[Doc], extra_docs: list[Doc] | None = None):
         self.docs = docs
-        self.by_id = {d.id: d for d in docs}
+        self.extra_docs = extra_docs or []
+        self.by_id = {d.id: d for d in self.extra_docs}
+        self.by_id.update({d.id: d for d in docs})
+        self.by_alias_extra: dict[str, list[Doc]] = {}
+        for d in self.extra_docs:
+            for a in {singular(a) for a in d.aliases}:
+                self.by_alias_extra.setdefault(a, []).append(d)
+        self.max_extra_words = max((len(a.split()) for a in self.by_alias_extra), default=0)
         # curated docs come first so they win lookups
         self.by_code: dict[str, list[Doc]] = {}
         self.by_alias: dict[str, list[Doc]] = {}
@@ -226,6 +359,7 @@ class KnowledgeBase:
         return []
 
 
-@lru_cache(maxsize=1)
-def load_kb() -> KnowledgeBase:
-    return KnowledgeBase(load_curated() + load_off_additives())
+@lru_cache(maxsize=2)
+def load_kb(include_imports: bool = True) -> KnowledgeBase:
+    extra = load_obf_ingredients() + load_off_ingredients() if include_imports else []
+    return KnowledgeBase(load_curated() + load_off_additives(), extra)

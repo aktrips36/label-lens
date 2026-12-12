@@ -1,0 +1,806 @@
+{
+ "rule": "Correct = the matched entry is the same ingredient, or an accurate parent of it (e.g. low-fat cocoa powder -> cocoa powder). Wrong = a different substance or an unrelated generic entry.",
+ "reviewer": "Reviewed manually during development (Claude Code session). The sampled items and verdicts are listed below; later runs may draw a slightly different sample.",
+ "items": [
+  {
+   "label": "f-3019081238643",
+   "domain": "food",
+   "ingredient": "sardines",
+   "method": "lookup",
+   "matched": "Sardine",
+   "doc": "offing_sardine",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8717163004869",
+   "domain": "cosmetic",
+   "ingredient": "Octyldodecanol",
+   "method": "lookup",
+   "matched": "Octyldodecanol",
+   "doc": "obf_octyldodecanol",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8711600804357",
+   "domain": "cosmetic",
+   "ingredient": "Sodium Lauroyl Isethionate",
+   "method": "lookup",
+   "matched": "Sodium Lauroyl Isethionate",
+   "doc": "obf_sodium-lauroyl-isethionate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3337875597357",
+   "domain": "cosmetic",
+   "ingredient": "SODIUM LAUROYL SARCOSINATE",
+   "method": "lookup",
+   "matched": "Sodium Lauroyl Sarcosinate",
+   "doc": "obf_sodium-lauroyl-sarcosinate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3337875597210",
+   "domain": "cosmetic",
+   "ingredient": "SODIUM LAUROYL LACTYLATE",
+   "method": "lookup",
+   "matched": "Sodium Lauroyl Lactylate",
+   "doc": "obf_sodium-lauroyl-lactylate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-8076809513753",
+   "domain": "food",
+   "ingredient": "sunflower oil",
+   "method": "lookup",
+   "matched": "Sunflower oil",
+   "doc": "offing_sunflower-oil",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111245596099",
+   "domain": "cosmetic",
+   "ingredient": "Silica",
+   "method": "lookup",
+   "matched": "Silica",
+   "doc": "obf_silica",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111250476508",
+   "domain": "cosmetic",
+   "ingredient": "Phenylalanine",
+   "method": "lookup",
+   "matched": "Phenylalanine",
+   "doc": "obf_phenylalanine",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3456773576629",
+   "domain": "cosmetic",
+   "ingredient": "Glyceryl Oleate",
+   "method": "lookup",
+   "matched": "Glyceryl Oleate",
+   "doc": "obf_glyceryl-oleate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-50064861",
+   "domain": "cosmetic",
+   "ingredient": "CI 73360",
+   "method": "lookup",
+   "matched": "CI 73360",
+   "doc": "obf_ci-73360",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111267090094",
+   "domain": "cosmetic",
+   "ingredient": "glyceryl stearate",
+   "method": "lookup",
+   "matched": "Glyceryl Stearate",
+   "doc": "obf_glyceryl-stearate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3600551146003",
+   "domain": "cosmetic",
+   "ingredient": "Alpha-Isomethyl Ionone",
+   "method": "lookup",
+   "matched": "Alpha-isomethyl Ionone",
+   "doc": "obf_alpha-isomethyl-ionone",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8992803658439",
+   "domain": "cosmetic",
+   "ingredient": "Citrus Limon Fruit Extract",
+   "method": "lookup",
+   "matched": "Citrus Limon Fruit Extract",
+   "doc": "obf_citrus-limon-fruit-extract",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8718951432550",
+   "domain": "cosmetic",
+   "ingredient": "Cocamide MEA",
+   "method": "lookup",
+   "matched": "Cocamide MEA",
+   "doc": "obf_cocamide-mea",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3337875663083",
+   "domain": "cosmetic",
+   "ingredient": "glyceryl oleate",
+   "method": "lookup",
+   "matched": "Glyceryl Oleate",
+   "doc": "obf_glyceryl-oleate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8720181689086",
+   "domain": "cosmetic",
+   "ingredient": "C12-15 Alkyl Benzoate",
+   "method": "lookup",
+   "matched": "C12-15 Alkyl Benzoate",
+   "doc": "obf_c12-15-alkyl-benzoate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8480000467249",
+   "domain": "cosmetic",
+   "ingredient": "Sodium Fluoride",
+   "method": "lookup",
+   "matched": "Sodium Fluoride",
+   "doc": "obf_sodium-fluoride",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6281006506428",
+   "domain": "cosmetic",
+   "ingredient": "Glycol Stearate",
+   "method": "lookup",
+   "matched": "Glycol Stearate",
+   "doc": "obf_glycol-stearate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3337875784054",
+   "domain": "cosmetic",
+   "ingredient": "sodium lauroyl sarcosinate",
+   "method": "lookup",
+   "matched": "Sodium Lauroyl Sarcosinate",
+   "doc": "obf_sodium-lauroyl-sarcosinate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8001090582133",
+   "domain": "cosmetic",
+   "ingredient": "Alcohol Denat",
+   "method": "lookup",
+   "matched": "Alcohol Denat.",
+   "doc": "obf_alcohol-denat",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6281006506428",
+   "domain": "cosmetic",
+   "ingredient": "Stearic Acid",
+   "method": "lookup",
+   "matched": "Stearic Acid",
+   "doc": "obf_stearic-acid",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8411135008779",
+   "domain": "cosmetic",
+   "ingredient": "Urea",
+   "method": "lookup",
+   "matched": "Urea",
+   "doc": "obf_urea",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8718951696150",
+   "domain": "cosmetic",
+   "ingredient": "cocamide mea",
+   "method": "lookup",
+   "matched": "Cocamide MEA",
+   "doc": "obf_cocamide-mea",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-5011321361058",
+   "domain": "cosmetic",
+   "ingredient": "Polyquaternium-10",
+   "method": "lookup",
+   "matched": "Polyquaternium-10",
+   "doc": "obf_polyquaternium-10",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-5449000000996",
+   "domain": "food",
+   "ingredient": "acid",
+   "method": "lookup",
+   "matched": "Acid",
+   "doc": "offing_acid",
+   "correct": true,
+   "note": "Correct name match, but generic: 'acid' on a label is usually an acidity regulator."
+  },
+  {
+   "label": "c-3337875597197",
+   "domain": "cosmetic",
+   "ingredient": "ethylhexylglycerin",
+   "method": "lookup",
+   "matched": "Ethylhexylglycerin",
+   "doc": "obf_ethylhexylglycerin",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-8906010502492",
+   "domain": "food",
+   "ingredient": "Potato",
+   "method": "lookup",
+   "matched": "Potato",
+   "doc": "offing_potato",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-20995553",
+   "domain": "food",
+   "ingredient": "Cocoa mass",
+   "method": "partial",
+   "matched": "Cocoa",
+   "doc": "offing_cocoa",
+   "correct": true,
+   "note": "Accurate parent: cocoa mass is a cocoa product."
+  },
+  {
+   "label": "c-3610340670909",
+   "domain": "cosmetic",
+   "ingredient": "Trideceth-6",
+   "method": "lookup",
+   "matched": "TRIDECETH-6",
+   "doc": "obf_trideceth-6",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-5901350468838",
+   "domain": "cosmetic",
+   "ingredient": "C12-15 Alkyl Benzoate",
+   "method": "lookup",
+   "matched": "C12-15 Alkyl Benzoate",
+   "doc": "obf_c12-15-alkyl-benzoate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-3168930010265",
+   "domain": "food",
+   "ingredient": "brazil nuts",
+   "method": "lookup",
+   "matched": "Brazil nut",
+   "doc": "offing_brazil-nut",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8718951696150",
+   "domain": "cosmetic",
+   "ingredient": "chamomilla recutita flower extract",
+   "method": "lookup",
+   "matched": "Chamomilla Recutita Flower Extract",
+   "doc": "obf_chamomilla-recutita-flower-extract",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-8850389100684",
+   "domain": "food",
+   "ingredient": "coconut",
+   "method": "lookup",
+   "matched": "Coconut",
+   "doc": "offing_coconut",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-5901350468838",
+   "domain": "cosmetic",
+   "ingredient": "Octocrylene",
+   "method": "lookup",
+   "matched": "Octocrylene",
+   "doc": "obf_octocrylene",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3600542512008",
+   "domain": "cosmetic",
+   "ingredient": "PEG-7 Glyceryl Cocoate",
+   "method": "lookup",
+   "matched": "PEG-7 Glyceryl Cocoate",
+   "doc": "obf_peg-7-glyceryl-cocoate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-5410076881840",
+   "domain": "cosmetic",
+   "ingredient": "Ethyl Ether",
+   "method": "lookup",
+   "matched": "Ethyl Ether",
+   "doc": "obf_ethyl-ether",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8717163997345",
+   "domain": "cosmetic",
+   "ingredient": "Propylene Carbonate",
+   "method": "lookup",
+   "matched": "Propylene Carbonate",
+   "doc": "obf_propylene-carbonate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3600541177741",
+   "domain": "cosmetic",
+   "ingredient": "PPG-5-Ceteth-20",
+   "method": "lookup",
+   "matched": "PPG-5-CETETH-20",
+   "doc": "obf_ppg-5-ceteth-20",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8410751093176",
+   "domain": "cosmetic",
+   "ingredient": "PEG-7 Glyceryl Cocoate",
+   "method": "lookup",
+   "matched": "PEG-7 Glyceryl Cocoate",
+   "doc": "obf_peg-7-glyceryl-cocoate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-4003143005402",
+   "domain": "cosmetic",
+   "ingredient": "Glyceryl Stearate",
+   "method": "lookup",
+   "matched": "Glyceryl Stearate",
+   "doc": "obf_glyceryl-stearate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8886467010293",
+   "domain": "cosmetic",
+   "ingredient": "c12-15 alkyl benzoate",
+   "method": "lookup",
+   "matched": "C12-15 Alkyl Benzoate",
+   "doc": "obf_c12-15-alkyl-benzoate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111246207512",
+   "domain": "cosmetic",
+   "ingredient": "Cera Alba",
+   "method": "lookup",
+   "matched": "Cera Alba",
+   "doc": "obf_cera-alba",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3600542520294",
+   "domain": "cosmetic",
+   "ingredient": "CAPRYLYL GLYCOL",
+   "method": "lookup",
+   "matched": "Caprylyl Glycol",
+   "doc": "obf_caprylyl-glycol",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8402001034299",
+   "domain": "cosmetic",
+   "ingredient": "Ceteareth-20",
+   "method": "lookup",
+   "matched": "CETEARETH-20",
+   "doc": "obf_ceteareth-20",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8001090582133",
+   "domain": "cosmetic",
+   "ingredient": "EDTA",
+   "method": "lookup",
+   "matched": "EDTA",
+   "doc": "obf_edta",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3337875597357",
+   "domain": "cosmetic",
+   "ingredient": "PROPANEDIOL",
+   "method": "lookup",
+   "matched": "Propanediol",
+   "doc": "obf_propanediol",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3282770204667",
+   "domain": "cosmetic",
+   "ingredient": "magnesium sulfate",
+   "method": "lookup",
+   "matched": "Magnesium Sulfate",
+   "doc": "obf_magnesium-sulfate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-8901058014235",
+   "domain": "food",
+   "ingredient": "Humectant",
+   "method": "lookup",
+   "matched": "Humectant",
+   "doc": "offing_humectant",
+   "correct": true,
+   "note": "Correct name match; generic category term with no hazard data."
+  },
+  {
+   "label": "c-3337875597333",
+   "domain": "cosmetic",
+   "ingredient": "Polysorbate 20",
+   "method": "lookup",
+   "matched": "Polysorbate 20",
+   "doc": "obf_polysorbate-20",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111246207680",
+   "domain": "cosmetic",
+   "ingredient": "ethylhexylglycerin",
+   "method": "lookup",
+   "matched": "Ethylhexylglycerin",
+   "doc": "obf_ethylhexylglycerin",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-7622202315152",
+   "domain": "food",
+   "ingredient": "hydrogenated oil",
+   "method": "lookup",
+   "matched": "Hydrogenated oil",
+   "doc": "offing_hydrogenated-oil",
+   "correct": true,
+   "note": "Correct name match, but it hid the trans-fat concern; fixed by adding 'hydrogenated oil' to the curated hydrogenated-fat entry."
+  },
+  {
+   "label": "c-3337872411991",
+   "domain": "cosmetic",
+   "ingredient": "PEG-8",
+   "method": "lookup",
+   "matched": "PEG-8",
+   "doc": "obf_peg-8",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8001090742322",
+   "domain": "cosmetic",
+   "ingredient": "Histidine",
+   "method": "lookup",
+   "matched": "Histidine",
+   "doc": "obf_histidine",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3574669908030",
+   "domain": "cosmetic",
+   "ingredient": "Isopropyl Palmitate",
+   "method": "lookup",
+   "matched": "Isopropyl Palmitate",
+   "doc": "obf_isopropyl-palmitate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3337875598996",
+   "domain": "cosmetic",
+   "ingredient": "cetearyl glucoside",
+   "method": "lookup",
+   "matched": "Cetearyl Glucoside",
+   "doc": "obf_cetearyl-glucoside",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-80176800",
+   "domain": "food",
+   "ingredient": "hazelnuts",
+   "method": "lookup",
+   "matched": "Hazelnut",
+   "doc": "offing_hazelnut",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3337875597210",
+   "domain": "cosmetic",
+   "ingredient": "BEHENTRIMONIUM METHOSULFATE",
+   "method": "lookup",
+   "matched": "Behentrimonium Methosulfate",
+   "doc": "obf_behentrimonium-methosulfate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3560071172015",
+   "domain": "cosmetic",
+   "ingredient": "SODIUM FLUORIDE",
+   "method": "lookup",
+   "matched": "Sodium Fluoride",
+   "doc": "obf_sodium-fluoride",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3337875597333",
+   "domain": "cosmetic",
+   "ingredient": "Ceramide AP",
+   "method": "lookup",
+   "matched": "Ceramide Ap",
+   "doc": "obf_ceramide-ap",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8992803658439",
+   "domain": "cosmetic",
+   "ingredient": "Diethylhexyl Syringylidenemalonate",
+   "method": "lookup",
+   "matched": "Diethylhexyl Syringylidenemalonate",
+   "doc": "obf_diethylhexyl-syringylidenemalonate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8717163997345",
+   "domain": "cosmetic",
+   "ingredient": "Aluminum Chlorohydrate",
+   "method": "lookup",
+   "matched": "Aluminum Chlorohydrate",
+   "doc": "obf_aluminum-chlorohydrate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-8902080000227",
+   "domain": "food",
+   "ingredient": "VITAMINS PREMIX",
+   "method": "partial",
+   "matched": "Vitamins",
+   "doc": "offing_vitamins",
+   "correct": true,
+   "note": "Accurate parent: a vitamin premix is a vitamin blend."
+  },
+  {
+   "label": "c-3401381507565",
+   "domain": "cosmetic",
+   "ingredient": "rhamnose",
+   "method": "lookup",
+   "matched": "Rhamnose",
+   "doc": "obf_rhamnose",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-40058153",
+   "domain": "cosmetic",
+   "ingredient": "Paraffin",
+   "method": "lookup",
+   "matched": "Paraffin",
+   "doc": "obf_paraffin",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111056013174",
+   "domain": "cosmetic",
+   "ingredient": "Sodium Salicylate",
+   "method": "lookup",
+   "matched": "Sodium Salicylate",
+   "doc": "obf_sodium-salicylate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8000700000005",
+   "domain": "cosmetic",
+   "ingredient": "acrylates copolymer",
+   "method": "lookup",
+   "matched": "Acrylates copolymer",
+   "doc": "obf_acrylates-copolymer",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111267090094",
+   "domain": "cosmetic",
+   "ingredient": "ceteareth-12",
+   "method": "lookup",
+   "matched": "CETEARETH-12",
+   "doc": "obf_ceteareth-12",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-7622202315152",
+   "domain": "food",
+   "ingredient": "cocoa solids",
+   "method": "lookup",
+   "matched": "Cocoa solids",
+   "doc": "offing_cocoa-solids",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3574669907927",
+   "domain": "cosmetic",
+   "ingredient": "Decyl Glucoside",
+   "method": "lookup",
+   "matched": "Decyl Glucoside",
+   "doc": "obf_decyl-glucoside",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8411135008779",
+   "domain": "cosmetic",
+   "ingredient": "PEG-100 Stearate",
+   "method": "lookup",
+   "matched": "PEG-100 Stearate",
+   "doc": "obf_peg-100-stearate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8718951432550",
+   "domain": "cosmetic",
+   "ingredient": "PEG-45M",
+   "method": "lookup",
+   "matched": "PEG-45M",
+   "doc": "obf_peg-45m",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3337875784054",
+   "domain": "cosmetic",
+   "ingredient": "phytosphingosine",
+   "method": "lookup",
+   "matched": "Phytosphingosine",
+   "doc": "obf_phytosphingosine",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "f-5411188124689",
+   "domain": "food",
+   "ingredient": "sunflower oil",
+   "method": "lookup",
+   "matched": "Sunflower oil",
+   "doc": "offing_sunflower-oil",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111267090094",
+   "domain": "cosmetic",
+   "ingredient": "EDTA",
+   "method": "lookup",
+   "matched": "EDTA",
+   "doc": "obf_edta",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8711600804357",
+   "domain": "cosmetic",
+   "ingredient": "Sodium Isethionate",
+   "method": "lookup",
+   "matched": "Sodium Isethionate",
+   "doc": "obf_sodium-isethionate",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-3600542520294",
+   "domain": "cosmetic",
+   "ingredient": "DICAPRYLYL ETHER",
+   "method": "lookup",
+   "matched": "Dicaprylyl Ether",
+   "doc": "obf_dicaprylyl-ether",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8001090582133",
+   "domain": "cosmetic",
+   "ingredient": "Persea Gratissima Oil",
+   "method": "lookup",
+   "matched": "Persea Gratissima Oil",
+   "doc": "obf_persea-gratissima-oil",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111250476508",
+   "domain": "cosmetic",
+   "ingredient": "Sodium Saccharin",
+   "method": "lookup",
+   "matched": "Sodium Saccharin",
+   "doc": "obf_sodium-saccharin",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-8410751093176",
+   "domain": "cosmetic",
+   "ingredient": "Fragaria Ananassa Fruit Extract",
+   "method": "lookup",
+   "matched": "Fragaria Ananassa Fruit Extract",
+   "doc": "obf_fragaria-ananassa-fruit-extract",
+   "correct": true,
+   "note": ""
+  },
+  {
+   "label": "c-6111250477048",
+   "domain": "cosmetic",
+   "ingredient": "Caprylyl/Capryl Glucoside",
+   "method": "lookup",
+   "matched": "Caprylyl/capryl Glucoside",
+   "doc": "obf_caprylyl-capryl-glucoside",
+   "correct": true,
+   "note": ""
+  }
+ ]
+}

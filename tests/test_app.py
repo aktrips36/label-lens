@@ -16,3 +16,13 @@ def test_example_label_renders_cards():
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["Ingredients"] == "12"
     assert int(metrics["Vague terms decoded"]) >= 5
+
+
+def test_pasted_label_shows_import_badges():
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    at.toggle[0].set_value(False).run()
+    at.text_area[0].set_value("Ingredients: Potato, Low Fat Cocoa Powder, Sugar, Salt").run()
+    next(b for b in at.button if b.label.startswith("Analyze") and b.label != "Analyze example").click().run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert "No concern data" in html and "Approximate match" in html

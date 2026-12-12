@@ -130,3 +130,41 @@ def test_llm_failure_falls_back_to_evidence(resolver):
 
     expl = explain(res, "food", chat_fn=broken)
     assert expl.stats["mode"] == "fallback" and expl.cards[0].effects
+
+
+# --------------------------------------------------------------------------- imported ingredient lists
+
+def test_imported_exact_lookup_cosmetic():
+    from labellens.parser import Ingredient
+    r = get_resolver()
+    res = r.resolve(Ingredient(raw="Glycol Distearate", name="Glycol Distearate"), "cosmetic")
+    assert res.method == "lookup" and res.doc.id == "obf_glycol-distearate"
+    assert any("ec.europa.eu/growth/tools-databases/cosing" in s["url"] for f in res.doc.facts for s in f.sources)
+
+
+def test_imported_annex_sets_concern():
+    from labellens.kb import load_kb
+    kb = load_kb()
+    assert kb.by_id["obf_hydroquinone"].concern == "high"      # Annex II, prohibited
+    assert kb.by_id["obf_salicylic-acid"].concern == "moderate"  # Annex III, restricted
+
+
+def test_curated_entries_win_over_imports():
+    from labellens.parser import Ingredient
+    res = get_resolver().resolve(Ingredient(raw="Zinc Pyrithione", name="Zinc Pyrithione"), "cosmetic")
+    assert res.doc.id == "chem_zpt" and res.concern == "high"  # imported record predates the 2022 EU ban
+
+
+def test_food_partial_match_and_no_cosmetic_partial():
+    from labellens.parser import Ingredient
+    r = get_resolver()
+    food = r.resolve(Ingredient(raw="low fat cocoa powder", name="low fat cocoa powder"), "food")
+    assert food.method == "partial" and food.doc.id == "offing_cocoa-powder"
+    cos = r.resolve(Ingredient(raw="Dimethyl Phenethyl Acetate", name="Dimethyl Phenethyl Acetate"), "cosmetic")
+    assert cos.method != "partial"
+
+
+def test_imported_entries_explain_without_llm():
+    from labellens.pipeline import analyze_text
+    report = analyze_text("Potato, Glycol Distearate, Sunflower Oil, Salt", use_llm=False)
+    assert report.match_rate == 1.0

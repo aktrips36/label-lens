@@ -15,6 +15,10 @@ OFF_ADDITIVES_FILE = RAW_DIR / "additives.json"
 OFF_CLASSES_FILE = RAW_DIR / "additives_classes.json"
 OFF_ADDITIVES_URL = "https://static.openfoodfacts.org/data/taxonomies/additives.json"
 OFF_CLASSES_URL = "https://static.openfoodfacts.org/data/taxonomies/additives_classes.json"
+OFF_INGREDIENTS_FILE = RAW_DIR / "ingredients.json"
+OFF_INGREDIENTS_URL = "https://static.openfoodfacts.org/data/taxonomies/ingredients.json"
+OBF_INGREDIENTS_FILE = RAW_DIR / "obf" / "ingredients.json"
+OBF_INGREDIENTS_URL = "https://static.openbeautyfacts.org/data/taxonomies/ingredients.json"
 EMBEDDINGS_FILE = PROCESSED_DIR / "embeddings.npz"
 
 # Models (Groq-hosted LLMs, local ONNX embeddings)
