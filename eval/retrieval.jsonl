@@ -1,0 +1,50 @@
+{"q": "chemical added to stop food from spoiling", "domain": "food", "gold": ["cat_preservative_food"]}
+{"q": "keeps oil and water from separating", "domain": "food", "gold": ["cat_emulsifier"]}
+{"q": "makes the cake rise", "domain": "food", "gold": ["cat_raising_agent"]}
+{"q": "zero calorie sugar replacement", "domain": "food", "gold": ["cat_sweetener", "chem_sucralose", "chem_aspartame", "chem_acesulfame"]}
+{"q": "yellow azo dye", "domain": "food", "gold": ["chem_tartrazine", "cat_synthetic_colour", "off_e102"]}
+{"q": "red dye that causes thyroid tumours in rats", "domain": "food", "gold": ["chem_erythrosine", "off_e127"]}
+{"q": "umami taste booster", "domain": "food", "gold": ["cat_flavour_enhancer", "off_e621"]}
+{"q": "stops powder from clumping", "domain": "food", "gold": ["cat_anticaking"]}
+{"q": "trans fat source", "domain": "food", "gold": ["cat_hydrogenated_fat"]}
+{"q": "white pigment banned in EU food", "domain": "food", "gold": ["chem_tio2_food", "off_e171"]}
+{"q": "curing salt in ham and bacon", "domain": "food", "gold": ["chem_nitrite", "off_e250", "off_e252", "off_e251", "off_e249"]}
+{"q": "brown colour in cola", "domain": "food", "gold": ["chem_caramel_iv", "off_e150d", "off_e150c", "off_e150a", "off_e150"]}
+{"q": "seaweed thickener", "domain": "food", "gold": ["chem_carrageenan", "off_e407", "off_e406", "off_e401", "off_e407a"]}
+{"q": "prevents fats going rancid in chips", "domain": "food", "gold": ["cat_antioxidant_food", "chem_tbhq"]}
+{"q": "sour taste regulator", "domain": "food", "gold": ["cat_acidity_regulator"]}
+{"q": "dough strengthener for bread", "domain": "food", "gold": ["cat_flour_improver"]}
+{"q": "cheap oil not named on label", "domain": "food", "gold": ["cat_vegetable_oil"]}
+{"q": "sweetener with phenylalanine warning", "domain": "food", "gold": ["chem_aspartame", "off_e951"]}
+{"q": "butter flavouring chemical", "domain": "food", "gold": ["cat_flavouring"]}
+{"q": "stimulant in energy drinks", "domain": "food", "gold": ["basic_caffeine"]}
+{"q": "peanut allergen ingredient", "domain": "food", "gold": ["basic_peanut_protein"]}
+{"q": "coeliac disease protein", "domain": "food", "gold": ["basic_gluten"]}
+{"q": "asthma trigger preservative in dried fruit", "domain": "food", "gold": ["chem_sulphites", "off_e220", "off_e223", "off_e224"]}
+{"q": "orange colour in sweets and soft drinks", "domain": "food", "gold": ["chem_sunset_yellow", "off_e110"]}
+{"q": "emulsifier linked to gut inflammation in mice", "domain": "food", "gold": ["chem_cmc", "chem_polysorbate80", "cat_emulsifier"]}
+{"q": "phosphorus additive in processed meat", "domain": "food", "gold": ["chem_phosphates"]}
+{"q": "banned flour bleaching carcinogen", "domain": "food", "gold": ["chem_potassium_bromate", "cat_flour_improver"]}
+{"q": "insect derived red colour", "domain": "food", "gold": ["cat_natural_colour", "off_e120"]}
+{"q": "vanilla flavour molecule", "domain": "food", "gold": ["cat_flavouring"]}
+{"q": "salt substitute", "domain": "food", "gold": ["off_e508"]}
+{"q": "secret scent mixture", "domain": "cosmetic", "gold": ["cat_fragrance"]}
+{"q": "chemicals that stop bacteria in lotion", "domain": "cosmetic", "gold": ["cat_cosmetic_preservative"]}
+{"q": "makes shampoo foam", "domain": "cosmetic", "gold": ["cat_surfactant", "chem_sls", "chem_sles"]}
+{"q": "preservative that releases formaldehyde", "domain": "cosmetic", "gold": ["chem_formaldehyde_releasers"]}
+{"q": "estrogen-like preservatives", "domain": "cosmetic", "gold": ["chem_parabens"]}
+{"q": "sunscreen chemical absorbed into blood", "domain": "cosmetic", "gold": ["cat_uv_filter", "chem_oxybenzone"]}
+{"q": "silky feel hair conditioner ingredient", "domain": "cosmetic", "gold": ["basic_silicones", "cat_silicones"]}
+{"q": "anti-dandruff agent banned in EU", "domain": "cosmetic", "gold": ["chem_zpt"]}
+{"q": "hair dye allergen", "domain": "cosmetic", "gold": ["chem_ppd"]}
+{"q": "antibacterial soap ingredient", "domain": "cosmetic", "gold": ["chem_triclosan"]}
+{"q": "lily of the valley scent banned", "domain": "cosmetic", "gold": ["chem_lilial"]}
+{"q": "citrus scent allergen", "domain": "cosmetic", "gold": ["chem_limonene_linalool"]}
+{"q": "baby powder mineral", "domain": "cosmetic", "gold": ["chem_talc"]}
+{"q": "phthalate in perfume", "domain": "cosmetic", "gold": ["chem_dep", "cat_fragrance"]}
+{"q": "contact allergy epidemic preservative", "domain": "cosmetic", "gold": ["chem_mit"]}
+{"q": "skin moisture humectant", "domain": "cosmetic", "gold": ["basic_glycerin"]}
+{"q": "1,4-dioxane contamination", "domain": "cosmetic", "gold": ["chem_sles", "cat_surfactant"]}
+{"q": "white pigment in makeup powder", "domain": "cosmetic", "gold": ["chem_tio2_cosmetic", "cat_cosmetic_colour"]}
+{"q": "foaming agent that irritates skin", "domain": "cosmetic", "gold": ["chem_sls", "cat_surfactant"]}
+{"q": "waxy thickener cetyl", "domain": "cosmetic", "gold": ["basic_fatty_alcohols"]}

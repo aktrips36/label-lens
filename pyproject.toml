@@ -1,0 +1,31 @@
+[project]
+name = "labellens"
+version = "0.1.0"
+description = "Decode product ingredient labels with grounded, cited RAG explanations"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit>=1.40",
+    "groq>=0.11",
+    "python-dotenv>=1.0",
+    "rank-bm25>=0.2.2",
+    "fastembed>=0.4",
+    "numpy>=1.26",
+    "pillow>=10",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+filterwarnings = ["ignore::UserWarning"]

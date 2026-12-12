@@ -1,0 +1,1204 @@
+# LabelLens curated knowledge base
+#
+# Every health or regulatory claim references a source id from `sources`.
+# `concern` is a curated, rule-based level (low | moderate | high) used by the app;
+# the LLM never decides it. Claims are worded conservatively: hazard classifications
+# (e.g. IARC groups) describe strength of evidence, not risk at normal intake.
+
+sources:
+  iarc_list: {title: "IARC Monographs - List of Classifications by cancer hazard", url: "https://monographs.iarc.who.int/list-of-classifications/"}
+  iarc_talc: {title: "IARC Monographs evaluate the carcinogenicity of talc and acrylonitrile (2024)", url: "https://monographs.iarc.who.int/news-events/volume-136-talc-and-acrylonitrile/"}
+  who_aspartame: {title: "WHO/IARC/JECFA: Aspartame hazard and risk assessment results (2023)", url: "https://www.who.int/news/item/14-07-2023-aspartame-hazard-and-risk-assessment-results-released"}
+  who_nss: {title: "WHO guideline on use of non-sugar sweeteners (2023)", url: "https://www.who.int/publications/i/item/9789240073616"}
+  who_diet: {title: "WHO fact sheet: Healthy diet (free sugars and salt limits)", url: "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"}
+  who_transfat: {title: "WHO fact sheet: Trans fat", url: "https://www.who.int/news-room/fact-sheets/detail/trans-fat"}
+  who_processed_meat: {title: "WHO Q&A: Carcinogenicity of red and processed meat", url: "https://www.who.int/news-room/questions-and-answers/item/cancer-carcinogenicity-of-the-consumption-of-red-meat-and-processed-meat"}
+  mccann2007: {title: "McCann et al., Lancet 2007 - Food additives and hyperactive behaviour in children (Southampton study)", url: "https://doi.org/10.1016/S0140-6736(07)61306-3"}
+  chassaing2015: {title: "Chassaing et al., Nature 2015 - Dietary emulsifiers impact the mouse gut microbiota", url: "https://doi.org/10.1038/nature14232"}
+  efsa_tio2: {title: "EFSA (2021): Titanium dioxide (E171) no longer considered safe as a food additive", url: "https://www.efsa.europa.eu/en/news/titanium-dioxide-e171-no-longer-considered-safe-when-used-food-additive"}
+  efsa_glutamate: {title: "EFSA (2017) re-evaluation of glutamic acid and glutamates (E620-E625)", url: "https://doi.org/10.2903/j.efsa.2017.4910"}
+  efsa_carrageenan: {title: "EFSA (2018) re-evaluation of carrageenan (E407) and processed eucheuma seaweed", url: "https://doi.org/10.2903/j.efsa.2018.5238"}
+  efsa_phosphates: {title: "EFSA (2019) re-evaluation of phosphates as food additives", url: "https://doi.org/10.2903/j.efsa.2019.5674"}
+  efsa_3mcpd: {title: "EFSA (2016) risks for human health of 3-MCPD and glycidyl esters in food", url: "https://doi.org/10.2903/j.efsa.2016.4426"}
+  efsa_benzoates: {title: "EFSA (2016) re-evaluation of benzoic acid and benzoates (E210-E213)", url: "https://doi.org/10.2903/j.efsa.2016.4433"}
+  fda_red3: {title: "FDA (2025): FDA to revoke authorization for the use of Red No. 3 in food and ingested drugs", url: "https://www.fda.gov/food/hfp-constituent-updates/fda-revoke-authorization-use-red-no-3-food-and-ingested-drugs"}
+  fda_benzene: {title: "FDA: Questions and answers on the occurrence of benzene in soft drinks and other beverages", url: "https://www.fda.gov/food/environmental-contaminants-food/questions-and-answers-occurrence-benzene-soft-drinks-and-other-beverages"}
+  eu_additives_reg: {title: "Regulation (EC) No 1333/2008 on food additives (Annex V colour warning)", url: "https://eur-lex.europa.eu/eli/reg/2008/1333/oj"}
+  eu_flavouring_reg: {title: "Regulation (EC) No 1334/2008 on flavourings", url: "https://eur-lex.europa.eu/eli/reg/2008/1334/oj"}
+  eu_fic_reg: {title: "Regulation (EU) No 1169/2011 on food information to consumers (allergen labelling)", url: "https://eur-lex.europa.eu/eli/reg/2011/1169/oj"}
+  eu_cosmetics_reg: {title: "Regulation (EC) No 1223/2009 on cosmetic products", url: "https://eur-lex.europa.eu/eli/reg/2009/1223/oj"}
+  eu_allergens_2023: {title: "Regulation (EU) 2023/1545 - labelling of fragrance allergens in cosmetics", url: "https://eur-lex.europa.eu/eli/reg/2023/1545/oj"}
+  eu_mit_2016: {title: "Regulation (EU) 2016/1198 - methylchloroisothiazolinone/methylisothiazolinone in cosmetics", url: "https://eur-lex.europa.eu/eli/reg/2016/1198/oj"}
+  eu_cmr_2021: {title: "Regulation (EU) 2021/1902 - CMR substances in cosmetics (incl. butylphenyl methylpropional)", url: "https://eur-lex.europa.eu/eli/reg/2021/1902/oj"}
+  eu_uvfilters_2022: {title: "Regulation (EU) 2022/1176 - benzophenone-3 and octocrylene in cosmetics", url: "https://eur-lex.europa.eu/eli/reg/2022/1176/oj"}
+  cosing: {title: "European Commission CosIng - cosmetic ingredient database", url: "https://ec.europa.eu/growth/tools-databases/cosing/"}
+  fda_fragrance: {title: "FDA: Fragrances in cosmetics", url: "https://www.fda.gov/cosmetics/cosmetic-ingredients/fragrances-cosmetics"}
+  fda_parabens: {title: "FDA: Parabens in cosmetics", url: "https://www.fda.gov/cosmetics/cosmetic-ingredients/parabens-cosmetics"}
+  fda_phthalates: {title: "FDA: Phthalates in cosmetics", url: "https://www.fda.gov/cosmetics/cosmetic-ingredients/phthalates-cosmetics"}
+  fda_dioxane: {title: "FDA: 1,4-Dioxane in cosmetics - a manufacturing byproduct", url: "https://www.fda.gov/cosmetics/potential-contaminants-cosmetics/14-dioxane-cosmetics-manufacturing-byproduct"}
+  fda_triclosan: {title: "FDA: 5 things to know about triclosan", url: "https://www.fda.gov/consumers/consumer-updates/5-things-know-about-triclosan"}
+  matta2020: {title: "Matta et al., JAMA 2020 - Systemic absorption of sunscreen active ingredients", url: "https://doi.org/10.1001/jama.2019.20747"}
+  niosh_flavorings: {title: "CDC/NIOSH: Flavorings-related lung disease (diacetyl)", url: "https://www.cdc.gov/niosh/flavoring-related-lung-disease/about/index.html"}
+  efsa_caffeine: {title: "EFSA (2015) Scientific opinion on the safety of caffeine", url: "https://doi.org/10.2903/j.efsa.2015.4102"}
+  fssai: {title: "FSSAI - Food Safety and Standards Authority of India", url: "https://www.fssai.gov.in/"}
+
+entries:
+  # ------------------------------------------------------------------ FOOD CATEGORIES
+  - id: cat_flavouring
+    type: category
+    domain: food
+    name: Flavourings (natural, nature-identical, artificial)
+    aliases: [flavour, flavor, flavours, flavors, flavouring, flavoring, flavouring substances, added flavour, added flavours, natural flavour, natural flavours, natural flavor, nature identical flavouring substances, nature identical flavour, artificial flavour, artificial flavouring substances, artificial flavor, flavour (natural), aroma, aromas, natural and nature identical flavouring substances]
+    description: >
+      A label term that hides a mixture. Companies do not have to list individual flavouring
+      substances. "Natural" means extracted from plant/animal sources; "nature-identical"
+      means made synthetically but chemically identical to a natural molecule; "artificial"
+      means a molecule not found in nature. A flavouring is usually dissolved in a carrier
+      solvent such as propylene glycol, ethanol or triacetin.
+    common_chemicals:
+      - {name: Vanillin / ethyl vanillin, note: vanilla flavour, ethyl vanillin is about 3x stronger}
+      - {name: Isoamyl acetate, note: banana / pear notes}
+      - {name: Ethyl butyrate, note: fruity / pineapple notes}
+      - {name: Benzaldehyde, note: almond / cherry}
+      - {name: Diacetyl and acetoin, note: butter flavour}
+      - {name: Cinnamaldehyde, note: cinnamon}
+      - {name: Limonene and citral, note: citrus}
+      - {name: Maltol / ethyl maltol, note: caramel, sweetness enhancer}
+      - {name: Propylene glycol (E1520), note: common carrier solvent}
+    body_effects:
+      - {text: "Flavouring substances are used in very small amounts and are evaluated for safety before being placed on the EU positive list.", sources: [eu_flavouring_reg]}
+      - {text: "Diacetyl (butter flavour) is linked to a serious lung disease (bronchiolitis obliterans) in workers who inhaled it in factories; this concern is about occupational inhalation, not eating food.", sources: [niosh_flavorings]}
+      - {text: "Because individual substances are not disclosed, people with specific sensitivities cannot tell what a product contains.", sources: [eu_flavouring_reg]}
+    regulation:
+      - {text: "EU Regulation 1334/2008 keeps a Union list of approved flavouring substances; labels may say just 'flavouring'.", sources: [eu_flavouring_reg]}
+    concern: low
+    concern_reason: Small amounts of evaluated substances; the main issue is lack of disclosure.
+
+  - id: cat_flavour_enhancer
+    type: category
+    domain: food
+    name: Flavour enhancers
+    aliases: [flavour enhancer, flavor enhancer, flavour enhancers, taste enhancer]
+    description: Substances that intensify savoury (umami) taste without adding a flavour of their own.
+    common_chemicals:
+      - {name: Monosodium glutamate (MSG, INS/E 621)}
+      - {name: Disodium guanylate (627)}
+      - {name: Disodium inosinate (631)}
+      - {name: Disodium 5'-ribonucleotides (635)}
+      - {name: Yeast extract, note: naturally rich in glutamate, often used to avoid writing 'MSG'}
+    body_effects:
+      - {text: "EFSA set a group acceptable daily intake of 30 mg/kg body weight per day for glutamates and noted that high consumers may exceed it.", sources: [efsa_glutamate]}
+      - {text: "EFSA noted reported effects such as headache at intakes well above normal dietary levels.", sources: [efsa_glutamate]}
+    regulation:
+      - {text: "Glutamates (E620-E625) are permitted food additives in the EU; EFSA re-evaluated them in 2017.", sources: [efsa_glutamate]}
+    concern: low
+    concern_reason: Safe at typical intakes according to EFSA; high consumers may exceed the ADI.
+
+  - id: cat_preservative_food
+    type: category
+    domain: food
+    name: Preservatives (food)
+    aliases: [preservative, preservatives, permitted preservative, permitted preservatives, class ii preservative, class ii preservatives, class 2 preservative, chemical preservative]
+    description: >
+      Substances that stop bacteria, yeasts and moulds from growing. Indian labels often say
+      "Class II preservative", meaning chemical preservatives such as benzoates, sorbates and
+      sulphites (Class I are traditional ones like salt, sugar and vinegar).
+    common_chemicals:
+      - {name: Sodium benzoate (211) / benzoic acid (210), note: soft drinks, sauces, pickles, jams}
+      - {name: Potassium sorbate (202) / sorbic acid (200), note: cheese, baked goods, beverages}
+      - {name: Sulphites - sodium metabisulphite (223), potassium metabisulphite (224), note: dried fruit, wine, squashes}
+      - {name: Sodium nitrite (250) / nitrates (251, 252), note: cured and processed meats}
+      - {name: Calcium propionate (282), note: bread}
+    body_effects:
+      - {text: "Benzoates combined with vitamin C (ascorbic acid) in beverages can form trace amounts of benzene, a known carcinogen; FDA testing found most drinks well below drinking-water limits.", sources: [fda_benzene]}
+      - {text: "EFSA found that some population groups, especially children, may exceed the acceptable daily intake for benzoates at high consumption.", sources: [efsa_benzoates]}
+      - {text: "Sulphites can trigger asthma-like reactions in sensitive people, which is why they must be labelled as an allergen above 10 mg/kg in the EU.", sources: [eu_fic_reg]}
+      - {text: "Processed meat (cured with nitrites/nitrates) is classified by IARC as carcinogenic to humans (Group 1) for colorectal cancer.", sources: [who_processed_meat]}
+      - {text: "A UK study found that mixtures of certain colours together with sodium benzoate increased hyperactive behaviour in some children.", sources: [mccann2007]}
+    regulation:
+      - {text: "Sulphur dioxide and sulphites above 10 mg/kg must be declared as allergens in the EU.", sources: [eu_fic_reg]}
+    concern: moderate
+    concern_reason: Depends on which preservative; benzoates, sulphites and nitrites have documented concerns for some groups.
+
+  - id: cat_food_colours
+    type: category
+    domain: food
+    name: Food colours (type not stated)
+    aliases: [colour, color, colours, colors, food colour, food color, permitted colour, permitted food colour, added colour, colouring, coloring, colouring agent]
+    description: >
+      The label only says "colour" without saying whether it is natural or synthetic. Look for
+      a number in brackets: 100-199 codes identify the exact colour (for example 102 is tartrazine,
+      150d is sulphite ammonia caramel, 160a is beta-carotene).
+    common_chemicals:
+      - {name: Caramel colour (150a-d), note: colas, sauces, biscuits}
+      - {name: Tartrazine (102), note: yellow}
+      - {name: Sunset yellow FCF (110), note: orange}
+      - {name: Carmoisine (122) / Ponceau 4R (124), note: red}
+      - {name: Beta-carotene (160a) / paprika extract (160c) / curcumin (100), note: natural}
+    body_effects:
+      - {text: "Six synthetic colours (102, 104, 110, 122, 124, 129) must carry the warning 'may have an adverse effect on activity and attention in children' in the EU.", sources: [eu_additives_reg, mccann2007]}
+    regulation:
+      - {text: "Colours are permitted additives with specific limits; EU Annex V requires a warning for six azo dyes.", sources: [eu_additives_reg]}
+    concern: moderate
+    concern_reason: Cannot be assessed without the colour code; several synthetic colours carry warnings.
+
+  - id: cat_synthetic_colour
+    type: category
+    domain: food
+    name: Synthetic food colours
+    aliases: [synthetic colour, synthetic food colour, synthetic food colours, permitted synthetic food colour, permitted synthetic colour, artificial colour, artificial color, artificial colours, artificial food colour, fd&c, azo dye]
+    description: >
+      Colours made by chemical synthesis, mostly azo dyes. India permits a short list of
+      synthetic colours, including tartrazine, sunset yellow, carmoisine, ponceau 4R,
+      erythrosine, allura red, indigo carmine, brilliant blue and fast green.
+    common_chemicals:
+      - {name: Tartrazine (102)}
+      - {name: Sunset yellow FCF (110)}
+      - {name: Carmoisine / azorubine (122)}
+      - {name: Ponceau 4R (124)}
+      - {name: Erythrosine (127)}
+      - {name: Allura red AC (129)}
+      - {name: Indigo carmine (132), Brilliant blue FCF (133), Fast green FCF (143)}
+    body_effects:
+      - {text: "In the Southampton study, mixtures of synthetic colours with sodium benzoate increased hyperactive behaviour in 3-year-old and 8/9-year-old children.", sources: [mccann2007]}
+      - {text: "Products with 102, 104, 110, 122, 124 or 129 must carry a warning about activity and attention in children in the EU.", sources: [eu_additives_reg]}
+      - {text: "The US FDA is revoking the authorization of erythrosine (Red No. 3) in food because it caused thyroid tumours in male rats at high doses.", sources: [fda_red3]}
+    regulation:
+      - {text: "EU Annex V warning label for six colours; US revocation of Red No. 3 for food.", sources: [eu_additives_reg, fda_red3]}
+    concern: moderate
+    concern_reason: Behavioural effects in some children and regulatory warnings.
+
+  - id: cat_natural_colour
+    type: category
+    domain: food
+    name: Natural colours
+    aliases: [natural colour, natural color, natural colours, natural food colour, permitted natural colour, natural colouring, nature identical colour]
+    description: Colours extracted from plants, minerals or insects, or made to be identical to them.
+    common_chemicals:
+      - {name: Caramel colour (150a plain, 150c ammonia, 150d sulphite ammonia)}
+      - {name: Beta-carotene (160a), annatto (160b), paprika extract (160c)}
+      - {name: Curcumin from turmeric (100)}
+      - {name: Beetroot red (162), anthocyanins (163)}
+      - {name: Carmine / cochineal (120), note: from insects - not vegetarian}
+    body_effects:
+      - {text: "Caramel colours 150c and 150d can contain 4-methylimidazole (4-MEI), which IARC classifies as possibly carcinogenic to humans (Group 2B).", sources: [iarc_list]}
+    regulation:
+      - {text: "Natural colours are still regulated food additives with E/INS numbers and limits.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Generally low; caramel 150c/150d has a by-product concern; carmine can cause allergy.
+
+  - id: cat_emulsifier
+    type: category
+    domain: food
+    name: Emulsifiers and stabilisers
+    aliases: [emulsifier, emulsifiers, permitted emulsifier, permitted emulsifiers, emulsifying agent, stabiliser, stabilizer, stabilisers, stabilizers, permitted stabilizer, emulsifier and stabilizer]
+    description: Substances that keep oil and water mixed and give a smooth, stable texture (ice cream, chocolate, bread, sauces).
+    common_chemicals:
+      - {name: Soy / sunflower lecithin (322)}
+      - {name: Mono- and diglycerides of fatty acids (471), note: often palm-derived}
+      - {name: DATEM (472e)}
+      - {name: Polyglycerol polyricinoleate - PGPR (476), note: chocolate}
+      - {name: Carrageenan (407)}
+      - {name: Guar gum (412), xanthan gum (415)}
+      - {name: Carboxymethyl cellulose - CMC (466)}
+      - {name: Polysorbate 80 (433)}
+    body_effects:
+      - {text: "In mice, the emulsifiers carboxymethyl cellulose and polysorbate 80 changed the gut microbiota and promoted low-grade intestinal inflammation; human evidence is still limited.", sources: [chassaing2015]}
+      - {text: "EFSA set a temporary ADI for carrageenan and pointed to data gaps in its safety assessment.", sources: [efsa_carrageenan]}
+    regulation:
+      - {text: "Emulsifiers are permitted additives identified by E/INS numbers.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Generally considered safe; emerging animal research on gut effects for some emulsifiers.
+
+  - id: cat_thickener
+    type: category
+    domain: food
+    name: Thickeners and gelling agents
+    aliases: [thickener, thickeners, thickening agent, gelling agent, modified starch, thickener and stabilizer]
+    description: Add body and viscosity to sauces, soups, dairy desserts and jams.
+    common_chemicals:
+      - {name: Modified starches (1404-1452, e.g. 1422 acetylated distarch adipate, 1442 hydroxypropyl distarch phosphate)}
+      - {name: Pectin (440)}
+      - {name: Xanthan gum (415), guar gum (412)}
+      - {name: Gelatin, agar (406)}
+    body_effects:
+      - {text: "Thickeners are permitted additives; most are carbohydrates or fibres used in small amounts.", sources: [eu_additives_reg]}
+    regulation:
+      - {text: "Thickeners are permitted additives, most with no numerical ADI needed.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Low toxicity.
+
+  - id: cat_acidity_regulator
+    type: category
+    domain: food
+    name: Acidity regulators and acids
+    aliases: [acidity regulator, acidity regulators, acidulant, acidulants, acid regulator, ph regulator]
+    description: Control sourness and pH, help preservation.
+    common_chemicals:
+      - {name: Citric acid (330), sodium citrate (331)}
+      - {name: Malic acid (296), tartaric acid (334)}
+      - {name: Phosphoric acid (338), note: colas}
+      - {name: Lactic acid (270), acetic acid (260)}
+    body_effects:
+      - {text: "Phosphates contribute to total phosphorus intake; EFSA set a group ADI for phosphates and noted concerns for people with reduced kidney function.", sources: [efsa_phosphates]}
+    regulation:
+      - {text: "Acids and acidity regulators are permitted additives with E/INS numbers.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Low toxicity; acidic drinks can contribute to dental erosion.
+
+  - id: cat_antioxidant_food
+    type: category
+    domain: food
+    name: Antioxidants (food additive)
+    aliases: [antioxidant, antioxidants, permitted antioxidant]
+    description: Prevent fats from going rancid in snacks, oils, and baked goods.
+    common_chemicals:
+      - {name: Ascorbic acid (300), tocopherols / vitamin E (306-309)}
+      - {name: TBHQ (319), note: frying oils, instant noodles}
+      - {name: BHA (320)}
+      - {name: BHT (321)}
+      - {name: Rosemary extract (392)}
+    body_effects:
+      - {text: "BHA (butylated hydroxyanisole) is classified by IARC as possibly carcinogenic to humans (Group 2B) based on animal studies.", sources: [iarc_list]}
+    regulation:
+      - {text: "Synthetic antioxidants have maximum permitted levels in specific foods.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Vitamin-type antioxidants are harmless; BHA has a hazard classification.
+
+  - id: cat_raising_agent
+    type: category
+    domain: food
+    name: Raising agents
+    aliases: [raising agent, raising agents, leavening agent, leavening agents, baking powder, leavening]
+    description: Release gas to make dough and batter rise.
+    common_chemicals:
+      - {name: Sodium bicarbonate (500ii)}
+      - {name: Ammonium bicarbonate (503ii)}
+      - {name: Disodium diphosphate (450i)}
+      - {name: Sodium aluminium phosphate (541)}
+    body_effects:
+      - {text: "Phosphate raising agents add to total phosphorus intake; EFSA set a group ADI of 40 mg/kg body weight per day expressed as phosphorus.", sources: [efsa_phosphates]}
+    regulation:
+      - {text: "Raising agents are permitted additives; aluminium-containing ones are restricted in the EU.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Low toxicity at normal levels.
+
+  - id: cat_sweetener
+    type: category
+    domain: food
+    name: Sweeteners (non-sugar / artificial)
+    aliases: [sweetener, sweeteners, artificial sweetener, artificial sweeteners, non nutritive sweetener, sugar substitute, low calorie sweetener, polyol, polyols]
+    description: Provide sweet taste with few or no calories.
+    common_chemicals:
+      - {name: Aspartame (951), note: contains phenylalanine}
+      - {name: Sucralose (955)}
+      - {name: Acesulfame potassium (950)}
+      - {name: Saccharin (954)}
+      - {name: Steviol glycosides (960)}
+      - {name: Polyols - sorbitol (420), maltitol (965), xylitol (967)}
+    body_effects:
+      - {text: "WHO advises against using non-sugar sweeteners to control body weight, as long-term use did not show benefit for fat reduction and may be linked to higher risk of type 2 diabetes and cardiovascular disease.", sources: [who_nss]}
+      - {text: "IARC classified aspartame as possibly carcinogenic (Group 2B) in 2023, while JECFA kept its acceptable daily intake of 40 mg/kg body weight.", sources: [who_aspartame]}
+      - {text: "Polyols can cause laxative effects when eaten in excess.", sources: [eu_fic_reg]}
+    regulation:
+      - {text: "Products with aspartame must state that they contain a source of phenylalanine (relevant to phenylketonuria).", sources: [eu_fic_reg]}
+    concern: moderate
+    concern_reason: Mixed evidence; WHO advises against use for weight control.
+
+  - id: cat_anticaking
+    type: category
+    domain: food
+    name: Anti-caking agents
+    aliases: [anti caking agent, anticaking agent, anti-caking agent, anti caking agents, free flowing agent]
+    description: Keep powders such as salt, spices and milk powder from clumping.
+    common_chemicals:
+      - {name: Silicon dioxide (551)}
+      - {name: Calcium silicate (552)}
+      - {name: Sodium ferrocyanide (535), note: table salt}
+      - {name: Magnesium carbonate (504)}
+    body_effects:
+      - {text: "Anti-caking agents are used at low levels and are permitted additives.", sources: [eu_additives_reg]}
+    regulation:
+      - {text: "Permitted additives with E/INS numbers.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Low toxicity at permitted levels.
+
+  - id: cat_flour_improver
+    type: category
+    domain: food
+    name: Flour treatment agents / improvers
+    aliases: [improver, improvers, flour improver, bread improver, flour treatment agent, dough conditioner, dough improver]
+    description: Strengthen dough and improve bread volume.
+    common_chemicals:
+      - {name: Ascorbic acid (300)}
+      - {name: Enzymes - amylase (1100), xylanase}
+      - {name: DATEM (472e)}
+      - {name: L-cysteine (920)}
+      - {name: Potassium bromate (924), note: no longer permitted in India or the EU}
+    body_effects:
+      - {text: "Potassium bromate is classified by IARC as possibly carcinogenic to humans (Group 2B).", sources: [iarc_list]}
+    regulation:
+      - {text: "India's FSSAI removed potassium bromate from the list of permitted additives in 2016.", sources: [fssai]}
+    concern: low
+    concern_reason: Modern improvers are low concern; potassium bromate is the exception.
+
+  - id: cat_vegetable_oil
+    type: category
+    domain: food
+    name: Edible vegetable oil / fat (source not stated)
+    aliases: [edible vegetable oil, vegetable oil, vegetable oils, vegetable fat, edible vegetable fat, refined vegetable oil, edible oil, refined edible oil]
+    description: >
+      Companies can choose the cheapest oil available without changing the label. In India the
+      most common is palm oil / palmolein, followed by soybean, rice bran, sunflower and cottonseed oil.
+    common_chemicals:
+      - {name: Palm oil / palmolein, note: high in saturated fat}
+      - {name: Soybean oil}
+      - {name: Rice bran oil}
+      - {name: Cottonseed oil}
+      - {name: Sunflower oil}
+    body_effects:
+      - {text: "Refined palm oil contains the highest levels of glycidyl esters and 3-MCPD esters, process contaminants that EFSA considers a health concern at high intakes, especially for children.", sources: [efsa_3mcpd]}
+      - {text: "WHO recommends limiting saturated fat to less than 10% of total energy intake.", sources: [who_diet]}
+    regulation:
+      - {text: "EU limits exist for glycidyl esters in vegetable oils.", sources: [efsa_3mcpd]}
+    concern: moderate
+    concern_reason: Unknown source; frequently palm oil.
+
+  - id: cat_hydrogenated_fat
+    type: category
+    domain: food
+    name: Hydrogenated / interesterified vegetable fat
+    aliases: [hydrogenated vegetable fat, hydrogenated vegetable oil, partially hydrogenated, hydrogenated fat, vanaspati, shortening, interesterified vegetable fat, interesterified fat, bakery shortening, margarine]
+    description: Liquid oil processed into a solid fat for baking and frying.
+    common_chemicals:
+      - {name: Trans fatty acids (elaidic acid), note: produced by partial hydrogenation}
+      - {name: Fully hydrogenated or interesterified palm / soybean fats}
+    body_effects:
+      - {text: "Industrially produced trans fat raises LDL cholesterol and is strongly linked to heart disease and death; WHO calls for its elimination.", sources: [who_transfat]}
+    regulation:
+      - {text: "Many countries, including India, now limit industrial trans fat in oils and fats to 2% of total fat.", sources: [who_transfat]}
+    concern: high
+    concern_reason: Partially hydrogenated fats are the main source of industrial trans fat.
+
+  - id: cat_spices
+    type: category
+    domain: food
+    name: Spices and condiments
+    aliases: [spices, spices and condiments, condiments, mixed spices, spice extract, spice extracts, herbs]
+    description: A blanket term for unlisted spices and herbs.
+    common_chemicals:
+      - {name: Chilli, black pepper, cumin, coriander, turmeric, ginger, garlic, onion powder}
+      - {name: Mustard or celery, note: allergens in the EU}
+    body_effects:
+      - {text: "Mustard and celery are among the 14 allergens that must be declared in the EU even inside a spice mix.", sources: [eu_fic_reg]}
+    regulation:
+      - {text: "Allergenic spices must be emphasised on labels.", sources: [eu_fic_reg]}
+    concern: low
+    concern_reason: Ordinary food; allergen relevance only.
+
+  # ------------------------------------------------------------------ COSMETIC CATEGORIES
+  - id: cat_fragrance
+    type: category
+    domain: cosmetic
+    name: Fragrance / parfum
+    aliases: [fragrance, parfum, perfume, fragrances, aroma, essential oil blend, perfume compound]
+    description: >
+      A single word that can cover dozens to hundreds of chemicals. Fragrance formulas are treated
+      as trade secrets, so companies do not have to list them. The EU requires naming specific
+      allergens when they are above set levels.
+    common_chemicals:
+      - {name: Limonene, linalool, citral, geraniol, citronellol, note: declarable allergens}
+      - {name: Coumarin, eugenol, cinnamal, hydroxycitronellal, benzyl alcohol, note: declarable allergens}
+      - {name: Diethyl phthalate (DEP), note: solvent / fixative}
+      - {name: Synthetic musks - galaxolide (HHCB), tonalide (AHTN)}
+      - {name: Butylphenyl methylpropional (lilial), note: banned in EU cosmetics since 2022}
+    body_effects:
+      - {text: "Fragrance ingredients are among the most common causes of allergic contact dermatitis from cosmetics.", sources: [fda_fragrance, eu_allergens_2023]}
+      - {text: "Under US law fragrance components can be listed simply as 'fragrance', so consumers cannot identify specific ingredients.", sources: [fda_fragrance]}
+      - {text: "Diethyl phthalate is used in fragrances; FDA states it does not have compelling evidence that phthalates in cosmetics pose a safety risk.", sources: [fda_phthalates]}
+    regulation:
+      - {text: "The EU expanded the list of fragrance allergens that must be named on cosmetic labels in 2023.", sources: [eu_allergens_2023]}
+      - {text: "Butylphenyl methylpropional (lilial) was banned in EU cosmetics as toxic for reproduction.", sources: [eu_cmr_2021]}
+    concern: moderate
+    concern_reason: Common cause of skin allergy; undisclosed composition.
+
+  - id: cat_cosmetic_preservative
+    type: category
+    domain: cosmetic
+    name: Preservatives (cosmetics)
+    aliases: [preservative, preservatives, preservative system]
+    description: Prevent microbial growth in water-containing cosmetics.
+    common_chemicals:
+      - {name: Parabens - methylparaben, ethylparaben, propylparaben, butylparaben}
+      - {name: Phenoxyethanol}
+      - {name: Methylisothiazolinone (MI) / methylchloroisothiazolinone (MCI)}
+      - {name: Formaldehyde releasers - DMDM hydantoin, imidazolidinyl urea, diazolidinyl urea, quaternium-15, bronopol}
+      - {name: Sodium benzoate, potassium sorbate, benzyl alcohol}
+    body_effects:
+      - {text: "Methylisothiazolinone caused a wave of contact allergy in Europe, leading to its ban in leave-on products.", sources: [eu_mit_2016]}
+      - {text: "Formaldehyde releasers slowly release formaldehyde, which IARC classifies as carcinogenic to humans (Group 1) and which is a skin sensitiser.", sources: [iarc_list]}
+      - {text: "Parabens can act weakly like oestrogen in laboratory tests; FDA says it has no information showing that parabens as used in cosmetics affect human health.", sources: [fda_parabens]}
+    regulation:
+      - {text: "The EU limits which preservatives may be used (Annex V) and at what concentration.", sources: [eu_cosmetics_reg]}
+    concern: moderate
+    concern_reason: Depends on the preservative; allergy risk with isothiazolinones and formaldehyde releasers.
+
+  - id: cat_surfactant
+    type: category
+    domain: cosmetic
+    name: Surfactants / cleansing agents
+    aliases: [surfactant, surfactants, cleansing agent, cleansing agents, foaming agent, detergent]
+    description: Create foam and remove oil and dirt in shampoos, face washes and toothpastes.
+    common_chemicals:
+      - {name: Sodium lauryl sulfate (SLS)}
+      - {name: Sodium laureth sulfate (SLES), note: ethoxylated}
+      - {name: Cocamidopropyl betaine}
+      - {name: Decyl glucoside / coco glucoside}
+    body_effects:
+      - {text: "Ethoxylated surfactants such as SLES can contain traces of 1,4-dioxane, which IARC classifies as possibly carcinogenic (Group 2B); manufacturers can remove most of it.", sources: [fda_dioxane, iarc_list]}
+      - {text: "SLS is a known skin irritant, with effects depending on concentration and contact time.", sources: [cosing]}
+    regulation:
+      - {text: "Surfactants are listed in CosIng with their functions.", sources: [cosing]}
+    concern: low
+    concern_reason: Irritation risk; trace contaminant concern for ethoxylated types.
+
+  - id: cat_cosmetic_colour
+    type: category
+    domain: cosmetic
+    name: Cosmetic colourants (CI numbers)
+    aliases: [colorant, colourant, colorants, colour, color, dye, cosmetic colour]
+    description: Cosmetic colours are identified by Colour Index (CI) numbers.
+    common_chemicals:
+      - {name: CI 77891 titanium dioxide, note: white}
+      - {name: CI 77491 / 77492 / 77499 iron oxides}
+      - {name: CI 19140 tartrazine, CI 15985 sunset yellow}
+      - {name: Mica (CI 77019)}
+      - {name: p-Phenylenediamine (PPD), note: permanent hair dyes}
+    body_effects:
+      - {text: "Titanium dioxide is classified as possibly carcinogenic (Group 2B) when inhaled as a powder, which matters for loose powders and sprays rather than creams.", sources: [iarc_list]}
+      - {text: "p-Phenylenediamine in hair dyes is a strong skin sensitiser and must carry warnings in the EU.", sources: [cosing]}
+    regulation:
+      - {text: "Only colourants in Annex IV of the EU Cosmetics Regulation may be used.", sources: [eu_cosmetics_reg]}
+    concern: low
+    concern_reason: Mostly low; specific exceptions listed above.
+
+  - id: cat_uv_filter
+    type: category
+    domain: cosmetic
+    name: UV filters (sunscreen agents)
+    aliases: [uv filter, uv filters, sunscreen, sunscreen agent, sun protection, spf]
+    description: Absorb or reflect UV radiation.
+    common_chemicals:
+      - {name: Oxybenzone / benzophenone-3}
+      - {name: Octinoxate / ethylhexyl methoxycinnamate}
+      - {name: Avobenzone / butyl methoxydibenzoylmethane}
+      - {name: Octocrylene}
+      - {name: Zinc oxide, titanium dioxide, note: mineral filters}
+    body_effects:
+      - {text: "Several chemical UV filters are absorbed into the blood above FDA's threshold for further safety testing; this does not mean they are unsafe, and sunscreen use is still recommended.", sources: [matta2020]}
+    regulation:
+      - {text: "The EU lowered the maximum concentration of benzophenone-3 and octocrylene in cosmetics.", sources: [eu_uvfilters_2022]}
+    concern: low
+    concern_reason: Benefits of sun protection outweigh open questions.
+
+  - id: cat_silicones
+    type: category
+    domain: cosmetic
+    name: Silicones / emollients
+    aliases: [silicone, silicones, emollient, emollients, conditioning agent]
+    description: Give a smooth, silky feel and lock in moisture.
+    common_chemicals:
+      - {name: Dimethicone}
+      - {name: Cyclopentasiloxane (D5), cyclotetrasiloxane (D4)}
+      - {name: Amodimethicone}
+    body_effects:
+      - {text: "Silicones have low skin toxicity; restrictions on D4 and D5 are mainly due to persistence in the environment.", sources: [cosing]}
+    regulation:
+      - {text: "Listed in CosIng; cyclic siloxanes are restricted in the EU for environmental reasons.", sources: [cosing]}
+    concern: low
+    concern_reason: Low toxicity to people.
+
+  # ------------------------------------------------------------------ SPECIFIC CHEMICALS
+  - id: chem_aspartame
+    type: chemical
+    domain: food
+    name: Aspartame
+    codes: ["951"]
+    aliases: [aspartame]
+    role: Artificial sweetener, about 200x sweeter than sugar
+    body_effects:
+      - {text: "Classified by IARC as possibly carcinogenic to humans (Group 2B, limited evidence) in 2023; JECFA kept the acceptable daily intake of 40 mg/kg body weight.", sources: [who_aspartame]}
+      - {text: "Contains phenylalanine, dangerous for people with phenylketonuria (PKU).", sources: [eu_fic_reg]}
+    regulation:
+      - {text: "Must carry a phenylalanine warning.", sources: [eu_fic_reg]}
+    concern: moderate
+    concern_reason: Group 2B hazard classification; PKU warning.
+
+  - id: chem_sucralose
+    type: chemical
+    domain: food
+    name: Sucralose
+    codes: ["955"]
+    aliases: [sucralose]
+    role: Chlorinated artificial sweetener, about 600x sweeter than sugar
+    body_effects:
+      - {text: "Part of the non-sugar sweetener group WHO advises against for weight control.", sources: [who_nss]}
+    regulation:
+      - {text: "Permitted sweetener in the EU and India.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Approved; WHO guidance on sweeteners in general.
+
+  - id: chem_acesulfame
+    type: chemical
+    domain: food
+    name: Acesulfame potassium
+    codes: ["950"]
+    aliases: [acesulfame potassium, acesulfame k, ace k]
+    role: Artificial sweetener, often blended with aspartame or sucralose
+    body_effects:
+      - {text: "Part of the non-sugar sweetener group WHO advises against for weight control.", sources: [who_nss]}
+    regulation:
+      - {text: "Permitted sweetener in the EU and India.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Approved; WHO guidance on sweeteners in general.
+
+  - id: chem_tbhq
+    type: chemical
+    domain: food
+    name: TBHQ (tert-butylhydroquinone)
+    codes: ["319"]
+    aliases: [tbhq, tertiary butylhydroquinone, tert-butylhydroquinone]
+    role: Synthetic antioxidant in frying oils, snacks and instant noodles
+    body_effects:
+      - {text: "Has an acceptable daily intake; high consumers of snacks and fried foods are the main exposed group.", sources: [eu_additives_reg]}
+    regulation:
+      - {text: "Permitted with maximum levels in fats and oils.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Permitted with limits.
+
+  - id: chem_bha
+    type: chemical
+    domain: food
+    name: BHA (butylated hydroxyanisole)
+    codes: ["320"]
+    aliases: [bha, butylated hydroxyanisole]
+    role: Synthetic antioxidant
+    body_effects:
+      - {text: "Classified by IARC as possibly carcinogenic to humans (Group 2B), based on stomach tumours in rodents.", sources: [iarc_list]}
+    regulation:
+      - {text: "Permitted with low maximum levels.", sources: [eu_additives_reg]}
+    concern: moderate
+    concern_reason: Group 2B hazard classification.
+
+  - id: chem_tartrazine
+    type: chemical
+    domain: food
+    name: Tartrazine
+    codes: ["102"]
+    aliases: [tartrazine, fd&c yellow 5, yellow 5, ci 19140]
+    role: Synthetic lemon-yellow azo dye
+    body_effects:
+      - {text: "One of the six colours linked to hyperactivity in children in the Southampton study, so EU products must carry a warning.", sources: [mccann2007, eu_additives_reg]}
+    regulation:
+      - {text: "EU warning label: 'may have an adverse effect on activity and attention in children'.", sources: [eu_additives_reg]}
+    concern: moderate
+    concern_reason: Warning-label colour.
+
+  - id: chem_sunset_yellow
+    type: chemical
+    domain: food
+    name: Sunset yellow FCF
+    codes: ["110"]
+    aliases: [sunset yellow, sunset yellow fcf, fd&c yellow 6, yellow 6]
+    role: Synthetic orange azo dye
+    body_effects:
+      - {text: "One of the six colours linked to hyperactivity in children; EU products must carry a warning.", sources: [mccann2007, eu_additives_reg]}
+    regulation:
+      - {text: "EU warning label required.", sources: [eu_additives_reg]}
+    concern: moderate
+    concern_reason: Warning-label colour.
+
+  - id: chem_carmoisine
+    type: chemical
+    domain: food
+    name: Carmoisine (azorubine)
+    codes: ["122"]
+    aliases: [carmoisine, azorubine]
+    role: Synthetic red azo dye
+    body_effects:
+      - {text: "One of the six colours linked to hyperactivity in children; EU products must carry a warning.", sources: [mccann2007, eu_additives_reg]}
+    regulation:
+      - {text: "EU warning label required.", sources: [eu_additives_reg]}
+    concern: moderate
+    concern_reason: Warning-label colour.
+
+  - id: chem_ponceau
+    type: chemical
+    domain: food
+    name: Ponceau 4R
+    codes: ["124"]
+    aliases: [ponceau 4r, ponceau, cochineal red a]
+    role: Synthetic red azo dye
+    body_effects:
+      - {text: "One of the six colours linked to hyperactivity in children; EU products must carry a warning.", sources: [mccann2007, eu_additives_reg]}
+    regulation:
+      - {text: "EU warning label required.", sources: [eu_additives_reg]}
+    concern: moderate
+    concern_reason: Warning-label colour.
+
+  - id: chem_allura
+    type: chemical
+    domain: food
+    name: Allura red AC
+    codes: ["129"]
+    aliases: [allura red, allura red ac, red 40, fd&c red 40]
+    role: Synthetic red azo dye
+    body_effects:
+      - {text: "One of the six colours linked to hyperactivity in children; EU products must carry a warning.", sources: [mccann2007, eu_additives_reg]}
+    regulation:
+      - {text: "EU warning label required.", sources: [eu_additives_reg]}
+    concern: moderate
+    concern_reason: Warning-label colour.
+
+  - id: chem_erythrosine
+    type: chemical
+    domain: food
+    name: Erythrosine (Red No. 3)
+    codes: ["127"]
+    aliases: [erythrosine, red 3, red no 3, fd&c red 3]
+    role: Synthetic cherry-red dye (contains iodine)
+    body_effects:
+      - {text: "Caused thyroid tumours in male rats at high doses; the US FDA is revoking its authorization in food under the Delaney Clause, while noting the rat mechanism is not thought to occur in humans.", sources: [fda_red3]}
+    regulation:
+      - {text: "US authorization in food being revoked; EU allows it only in cocktail cherries.", sources: [fda_red3]}
+    concern: high
+    concern_reason: Being removed from the US food supply.
+
+  - id: chem_tio2_food
+    type: chemical
+    domain: food
+    name: Titanium dioxide (food additive)
+    codes: ["171"]
+    aliases: [titanium dioxide]
+    role: White colour / opacifier in sweets, chewing gum, icing
+    body_effects:
+      - {text: "EFSA concluded in 2021 that titanium dioxide can no longer be considered safe as a food additive because a concern for genotoxicity (DNA damage) could not be ruled out.", sources: [efsa_tio2]}
+    regulation:
+      - {text: "Banned as a food additive in the EU since 2022.", sources: [efsa_tio2]}
+    concern: high
+    concern_reason: No longer considered safe by EFSA; banned in the EU.
+
+  - id: chem_caramel_iv
+    type: chemical
+    domain: food
+    name: Caramel colour (ammonia / sulphite ammonia process)
+    codes: ["150c", "150d"]
+    aliases: [caramel colour iv, sulphite ammonia caramel, ammonia caramel, caramel color, caramel colour]
+    role: Brown colour in colas, sauces and gravies
+    body_effects:
+      - {text: "Can contain 4-methylimidazole (4-MEI), classified by IARC as possibly carcinogenic to humans (Group 2B).", sources: [iarc_list]}
+    regulation:
+      - {text: "Permitted colour with limits on 4-MEI content.", sources: [eu_additives_reg]}
+    concern: moderate
+    concern_reason: By-product with a hazard classification.
+
+  - id: chem_nitrite
+    type: chemical
+    domain: food
+    name: Sodium nitrite / nitrates
+    codes: ["249", "250", "251", "252"]
+    aliases: [sodium nitrite, potassium nitrite, sodium nitrate, potassium nitrate]
+    role: Curing agent and preservative in processed meat
+    body_effects:
+      - {text: "Processed meat, which is cured with nitrites, is carcinogenic to humans (IARC Group 1) for colorectal cancer; nitrites can form N-nitroso compounds.", sources: [who_processed_meat]}
+    regulation:
+      - {text: "Permitted with maximum levels because it prevents botulism.", sources: [eu_additives_reg]}
+    concern: moderate
+    concern_reason: Linked to cancer risk of processed meat.
+
+  - id: chem_carrageenan
+    type: chemical
+    domain: food
+    name: Carrageenan
+    codes: ["407"]
+    aliases: [carrageenan]
+    role: Seaweed-derived thickener and stabiliser
+    body_effects:
+      - {text: "EFSA kept a temporary ADI of 75 mg/kg body weight and requested more data, especially for infants.", sources: [efsa_carrageenan]}
+    regulation:
+      - {text: "Permitted additive under re-evaluation.", sources: [efsa_carrageenan]}
+    concern: low
+    concern_reason: Data gaps rather than proven harm.
+
+  - id: chem_cmc
+    type: chemical
+    domain: food
+    name: Carboxymethyl cellulose (CMC)
+    codes: ["466"]
+    aliases: [carboxymethyl cellulose, carboxymethylcellulose, cellulose gum, sodium carboxymethyl cellulose]
+    role: Thickener / emulsifier
+    body_effects:
+      - {text: "Altered gut bacteria and promoted low-grade inflammation in mice; human relevance still under study.", sources: [chassaing2015]}
+    regulation:
+      - {text: "Permitted additive.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Emerging animal evidence only.
+
+  - id: chem_polysorbate80
+    type: chemical
+    domain: food
+    name: Polysorbate 80
+    codes: ["433"]
+    aliases: [polysorbate 80, tween 80]
+    role: Emulsifier in ice cream, sauces and cosmetics
+    body_effects:
+      - {text: "Altered gut bacteria and promoted low-grade inflammation in mice; human relevance still under study.", sources: [chassaing2015]}
+    regulation:
+      - {text: "Permitted additive.", sources: [eu_additives_reg]}
+    concern: low
+    concern_reason: Emerging animal evidence only.
+
+  - id: chem_potassium_bromate
+    type: chemical
+    domain: food
+    name: Potassium bromate
+    codes: ["924"]
+    aliases: [potassium bromate]
+    role: Former flour improver
+    body_effects:
+      - {text: "Classified by IARC as possibly carcinogenic to humans (Group 2B).", sources: [iarc_list]}
+    regulation:
+      - {text: "Removed from the permitted additives list in India in 2016; not permitted in the EU.", sources: [fssai]}
+    concern: high
+    concern_reason: Not permitted in India or the EU.
+
+  - id: chem_parabens
+    type: chemical
+    domain: cosmetic
+    name: Parabens
+    aliases: [paraben, parabens, methylparaben, ethylparaben, propylparaben, butylparaben, isobutylparaben]
+    role: Preservatives
+    body_effects:
+      - {text: "Show weak oestrogen-like activity in laboratory studies; FDA reports no evidence that parabens as used in cosmetics affect human health.", sources: [fda_parabens]}
+    regulation:
+      - {text: "The EU limits propyl- and butylparaben and banned several other parabens.", sources: [eu_cosmetics_reg]}
+    concern: low
+    concern_reason: Restricted but permitted at low levels.
+
+  - id: chem_phenoxyethanol
+    type: chemical
+    domain: cosmetic
+    name: Phenoxyethanol
+    aliases: [phenoxyethanol]
+    role: Preservative, common paraben replacement
+    body_effects:
+      - {text: "Considered safe up to 1% in cosmetics in the EU; can rarely cause skin irritation.", sources: [eu_cosmetics_reg]}
+    regulation:
+      - {text: "Permitted up to 1% (EU Annex V).", sources: [eu_cosmetics_reg]}
+    concern: low
+    concern_reason: Low toxicity at permitted levels.
+
+  - id: chem_mit
+    type: chemical
+    domain: cosmetic
+    name: Methylisothiazolinone (MI) / methylchloroisothiazolinone (MCI)
+    aliases: [methylisothiazolinone, methylchloroisothiazolinone, mit, mci, kathon]
+    role: Preservative
+    body_effects:
+      - {text: "Strong skin sensitiser that caused an epidemic of allergic contact dermatitis in Europe.", sources: [eu_mit_2016]}
+    regulation:
+      - {text: "The EU banned the MCI/MI mixture in leave-on products and restricted it in rinse-off products.", sources: [eu_mit_2016]}
+    concern: high
+    concern_reason: Strong allergen.
+
+  - id: chem_formaldehyde_releasers
+    type: chemical
+    domain: cosmetic
+    name: Formaldehyde-releasing preservatives
+    aliases: [dmdm hydantoin, imidazolidinyl urea, diazolidinyl urea, quaternium-15, quaternium 15, bronopol, 2-bromo-2-nitropropane-1,3-diol, sodium hydroxymethylglycinate]
+    role: Preservatives that slowly release formaldehyde
+    body_effects:
+      - {text: "Formaldehyde is classified by IARC as carcinogenic to humans (Group 1) and is a common skin allergen.", sources: [iarc_list]}
+    regulation:
+      - {text: "Restricted in the EU, with labelling required when formaldehyde release exceeds set levels.", sources: [eu_cosmetics_reg]}
+    concern: high
+    concern_reason: Releases a Group 1 carcinogen and allergen.
+
+  - id: chem_sls
+    type: chemical
+    domain: cosmetic
+    name: Sodium lauryl sulfate (SLS)
+    aliases: [sodium lauryl sulfate, sodium lauryl sulphate, sls, sodium dodecyl sulfate]
+    role: Foaming surfactant
+    body_effects:
+      - {text: "Skin and eye irritant depending on concentration; not classified as a carcinogen.", sources: [cosing]}
+    regulation:
+      - {text: "Permitted surfactant (CosIng).", sources: [cosing]}
+    concern: low
+    concern_reason: Irritation only.
+
+  - id: chem_sles
+    type: chemical
+    domain: cosmetic
+    name: Sodium laureth sulfate (SLES)
+    aliases: [sodium laureth sulfate, sodium laureth sulphate, sles]
+    role: Milder ethoxylated foaming surfactant
+    body_effects:
+      - {text: "The ethoxylation process can leave traces of 1,4-dioxane (IARC Group 2B); FDA monitors levels in cosmetics.", sources: [fda_dioxane, iarc_list]}
+    regulation:
+      - {text: "Permitted surfactant.", sources: [cosing]}
+    concern: low
+    concern_reason: Trace contaminant concern only.
+
+  - id: chem_capb
+    type: chemical
+    domain: cosmetic
+    name: Cocamidopropyl betaine
+    aliases: [cocamidopropyl betaine, capb]
+    role: Mild amphoteric surfactant
+    body_effects:
+      - {text: "Contact allergy is mostly attributed to manufacturing impurities.", sources: [cosing]}
+    regulation:
+      - {text: "Permitted surfactant.", sources: [cosing]}
+    concern: low
+    concern_reason: Occasional allergy.
+
+  - id: chem_dep
+    type: chemical
+    domain: cosmetic
+    name: Diethyl phthalate (DEP)
+    aliases: [diethyl phthalate, dep, phthalate, phthalates]
+    role: Solvent and fixative in fragrances
+    body_effects:
+      - {text: "FDA states it has no compelling evidence that phthalates as used in cosmetics pose a safety risk; DEP is the main phthalate still used in cosmetics.", sources: [fda_phthalates]}
+    regulation:
+      - {text: "Other phthalates (DBP, DEHP) are banned in EU cosmetics as reproductive toxicants; DEP is not.", sources: [eu_cosmetics_reg]}
+    concern: low
+    concern_reason: Not classified as a reproductive toxicant, unlike banned phthalates.
+
+  - id: chem_limonene_linalool
+    type: chemical
+    domain: cosmetic
+    name: Limonene / linalool (fragrance allergens)
+    aliases: [limonene, linalool, citral, geraniol, citronellol, eugenol, coumarin, cinnamal, hydroxycitronellal, benzyl salicylate, benzyl benzoate, hexyl cinnamal, amyl cinnamal]
+    role: Fragrance components, natural in citrus and lavender oils
+    body_effects:
+      - {text: "Once oxidised by air, limonene and linalool can cause allergic contact dermatitis; they must be named on EU labels above threshold levels.", sources: [eu_allergens_2023]}
+    regulation:
+      - {text: "Declarable fragrance allergens under EU cosmetics law.", sources: [eu_allergens_2023]}
+    concern: low
+    concern_reason: Allergy risk mainly for sensitised people.
+
+  - id: chem_lilial
+    type: chemical
+    domain: cosmetic
+    name: Butylphenyl methylpropional (lilial)
+    aliases: [butylphenyl methylpropional, lilial]
+    role: Lily-of-the-valley fragrance
+    body_effects:
+      - {text: "Classified as toxic for reproduction (CMR 1B) and banned in EU cosmetics from March 2022.", sources: [eu_cmr_2021]}
+    regulation:
+      - {text: "Banned in the EU.", sources: [eu_cmr_2021]}
+    concern: high
+    concern_reason: Reproductive toxicant; banned in EU.
+
+  - id: chem_oxybenzone
+    type: chemical
+    domain: cosmetic
+    name: Oxybenzone (benzophenone-3)
+    aliases: [oxybenzone, benzophenone-3, benzophenone 3]
+    role: Chemical UV filter
+    body_effects:
+      - {text: "Absorbed into the bloodstream above FDA's testing threshold; long-term significance is unknown.", sources: [matta2020]}
+    regulation:
+      - {text: "EU lowered its maximum concentration due to concerns about endocrine activity.", sources: [eu_uvfilters_2022]}
+    concern: moderate
+    concern_reason: Restricted in the EU.
+
+  - id: chem_triclosan
+    type: chemical
+    domain: cosmetic
+    name: Triclosan
+    aliases: [triclosan, triclocarban]
+    role: Antibacterial agent
+    body_effects:
+      - {text: "FDA found no evidence that antibacterial washes with triclosan are better than plain soap, and raised questions about hormonal effects and antibiotic resistance.", sources: [fda_triclosan]}
+    regulation:
+      - {text: "Removed from US consumer antiseptic hand and body washes in 2016.", sources: [fda_triclosan]}
+    concern: moderate
+    concern_reason: Restricted with no proven benefit.
+
+  - id: chem_talc
+    type: chemical
+    domain: cosmetic
+    name: Talc
+    aliases: [talc, talcum, ci 77718]
+    role: Absorbent powder in face powder and baby powder
+    body_effects:
+      - {text: "IARC classified talc as probably carcinogenic to humans (Group 2A) in 2024; asbestos contamination is a separate, more serious concern.", sources: [iarc_talc]}
+    regulation:
+      - {text: "Permitted in cosmetics; must be asbestos-free.", sources: [cosing]}
+    concern: moderate
+    concern_reason: Group 2A hazard classification.
+
+  - id: chem_ppd
+    type: chemical
+    domain: cosmetic
+    name: p-Phenylenediamine (PPD)
+    aliases: [p-phenylenediamine, phenylenediamine, ppd, toluene-2,5-diamine]
+    role: Permanent hair-dye ingredient
+    body_effects:
+      - {text: "Strong skin sensitiser; can cause severe allergic reactions, which is why patch tests are advised before hair dyeing.", sources: [cosing]}
+    regulation:
+      - {text: "Restricted in the EU with mandatory warnings.", sources: [eu_cosmetics_reg]}
+    concern: moderate
+    concern_reason: Strong allergen.
+
+  # ------------------------------------------------------------------ BASIC INGREDIENTS
+  - id: basic_sugar
+    type: basic
+    domain: food
+    name: Sugar / added sugars
+    aliases: [sugar, sucrose, glucose, glucose syrup, liquid glucose, dextrose, invert sugar, invert syrup, high fructose corn syrup, corn syrup, fructose, maltodextrin, jaggery, honey]
+    role: Sweetener and bulk ingredient
+    body_effects:
+      - {text: "WHO recommends keeping free sugars below 10% of daily energy (ideally below 5%) to reduce the risk of obesity and tooth decay.", sources: [who_diet]}
+    regulation: []
+    concern: low
+    concern_reason: Ordinary food; limit total intake.
+
+  - id: basic_salt
+    type: basic
+    domain: food
+    name: Salt
+    aliases: [salt, iodised salt, iodized salt, sodium chloride, rock salt, black salt]
+    role: Seasoning and preservative
+    body_effects:
+      - {text: "WHO recommends less than 5 g of salt per day; excess salt raises blood pressure.", sources: [who_diet]}
+    regulation: []
+    concern: low
+    concern_reason: Ordinary food; limit total intake.
+
+  - id: basic_palm_oil
+    type: basic
+    domain: food
+    name: Palm oil / palmolein
+    aliases: [palm oil, palmolein, palmolein oil, refined palmolein, palm kernel oil, palm fat]
+    role: Cheap frying and baking fat
+    body_effects:
+      - {text: "High in saturated fat; WHO recommends saturated fat below 10% of energy.", sources: [who_diet]}
+      - {text: "Refined palm oil has the highest levels of glycidyl and 3-MCPD esters among vegetable oils.", sources: [efsa_3mcpd]}
+    regulation: []
+    concern: moderate
+    concern_reason: Saturated fat and process contaminants.
+
+  - id: basic_flour
+    type: basic
+    domain: food
+    name: Refined wheat flour (maida)
+    aliases: [refined wheat flour, maida, wheat flour, refined flour, all purpose flour, enriched flour]
+    role: Main cereal ingredient
+    body_effects:
+      - {text: "Contains gluten (wheat), one of the 14 allergens that must be declared.", sources: [eu_fic_reg]}
+    regulation: []
+    concern: low
+    concern_reason: Ordinary food; gluten allergen.
+
+  - id: basic_water
+    type: basic
+    domain: any
+    name: Water / aqua
+    aliases: [water, aqua, purified water, deionised water]
+    role: Base / solvent
+    body_effects: []
+    regulation: []
+    concern: low
+    concern_reason: No concern.
+
+  - id: basic_milk
+    type: basic
+    domain: food
+    name: Milk and milk solids
+    aliases: [milk solids, milk, milk powder, skimmed milk powder, whey, whey powder, milk fat, butter, cream, casein]
+    role: Dairy ingredient
+    body_effects:
+      - {text: "Milk is one of the 14 allergens that must be declared on labels.", sources: [eu_fic_reg]}
+    regulation: []
+    concern: low
+    concern_reason: Ordinary food; allergen.
+
+  - id: basic_caffeine
+    type: basic
+    domain: any
+    name: Caffeine
+    aliases: [caffeine]
+    role: Stimulant in colas, energy drinks and some cosmetics
+    body_effects:
+      - {text: "EFSA found that up to 400 mg of caffeine per day from all sources does not raise safety concerns for healthy adults, and up to 200 mg per day for pregnant women.", sources: [efsa_caffeine]}
+      - {text: "Single doses up to 200 mg (about 3 mg/kg body weight) are not a safety concern for adults; higher intakes can affect sleep and cause anxiety.", sources: [efsa_caffeine]}
+    regulation: []
+    concern: low
+    concern_reason: Safe within EFSA intake levels; caution for children and pregnancy.
+
+  - id: basic_glycerin
+    type: basic
+    domain: any
+    name: Glycerin (glycerol)
+    aliases: [glycerin, glycerine, glycerol, vegetable glycerin]
+    codes: ["422"]
+    role: Humectant that draws moisture into skin; sweetener and moisture-keeper in food
+    body_effects:
+      - {text: "Glycerin is a common, well-tolerated humectant listed in CosIng.", sources: [cosing]}
+    regulation: []
+    concern: low
+    concern_reason: Very low toxicity.
+
+  - id: basic_fatty_alcohols
+    type: basic
+    domain: cosmetic
+    name: Fatty alcohols (cetyl, stearyl, cetearyl alcohol)
+    aliases: [cetearyl alcohol, cetyl alcohol, stearyl alcohol, behenyl alcohol]
+    role: Thickeners and emollients - not drying like ethanol
+    body_effects:
+      - {text: "Fatty alcohols are emollients and thickeners listed in CosIng; unlike ethanol they do not dry the skin.", sources: [cosing]}
+    regulation: []
+    concern: low
+    concern_reason: Low toxicity.
+
+  - id: basic_skin_actives
+    type: basic
+    domain: cosmetic
+    name: Common skin-care vitamins and actives
+    aliases: [niacinamide, tocopheryl acetate, tocopherol, panthenol, sodium hyaluronate, hyaluronic acid, allantoin, aloe barbadensis leaf juice, aloe vera]
+    role: Moisturising and skin-conditioning ingredients
+    body_effects:
+      - {text: "These are skin-conditioning ingredients listed in CosIng and generally well tolerated.", sources: [cosing]}
+    regulation: []
+    concern: low
+    concern_reason: Low toxicity.
+
+  - id: basic_thickeners_cosmetic
+    type: basic
+    domain: cosmetic
+    name: Cosmetic thickeners and pH adjusters
+    aliases: [carbomer, sodium chloride, citric acid, sodium hydroxide, triethanolamine, xanthan gum, disodium edta, tetrasodium edta, sodium citrate]
+    role: Adjust thickness, pH and stability
+    body_effects:
+      - {text: "Used in small amounts to adjust texture and pH; listed in CosIng.", sources: [cosing]}
+    regulation: []
+    concern: low
+    concern_reason: Low concern at cosmetic levels.
+
+  - id: chem_sulphites
+    type: chemical
+    domain: food
+    name: Sulphites (sulphur dioxide, metabisulphites)
+    codes: ["220", "221", "222", "223", "224", "225", "226", "227", "228"]
+    aliases: [sulphur dioxide, sulfur dioxide, sodium metabisulphite, sodium metabisulfite, potassium metabisulphite, potassium metabisulfite, sodium sulphite, sodium bisulphite, sulphites, sulfites]
+    role: Preservative, antioxidant and dough conditioner
+    body_effects:
+      - {text: "Sulphites can trigger asthma-like reactions in sensitive people, which is why they must be labelled as an allergen above 10 mg/kg in the EU.", sources: [eu_fic_reg]}
+    regulation:
+      - {text: "Sulphur dioxide and sulphites above 10 mg/kg must be declared as allergens in the EU.", sources: [eu_fic_reg]}
+    concern: moderate
+    concern_reason: Allergen-like reactions in sensitive people; EFSA overexposure risk.
+
+  - id: chem_phosphates
+    type: chemical
+    domain: food
+    name: Phosphates (phosphoric acid and its salts)
+    codes: ["338", "339", "340", "341", "343", "450", "451", "452"]
+    aliases: [phosphoric acid, sodium phosphate, disodium phosphate, trisodium phosphate, sodium tripolyphosphate, sodium hexametaphosphate, polyphosphates, diphosphates, triphosphates, sodium acid pyrophosphate]
+    role: Acidity regulators, raising agents, humectants and texture improvers
+    body_effects:
+      - {text: "EFSA set a group acceptable daily intake of 40 mg/kg body weight per day for phosphates (as phosphorus) and noted that people with reduced kidney function are more sensitive to high phosphate intake.", sources: [efsa_phosphates]}
+    regulation:
+      - {text: "Permitted additives re-evaluated by EFSA in 2019.", sources: [efsa_phosphates]}
+    concern: low
+    concern_reason: Safe within the ADI; caution for kidney disease.
+
+  - id: basic_gluten
+    type: basic
+    domain: food
+    name: Wheat gluten
+    aliases: [wheat gluten, gluten, vital wheat gluten]
+    role: Wheat protein that gives dough elasticity
+    body_effects:
+      - {text: "Cereals containing gluten are one of the 14 allergens that must be declared; people with coeliac disease must avoid gluten.", sources: [eu_fic_reg]}
+    regulation: []
+    concern: low
+    concern_reason: Ordinary food; allergen.
+
+  - id: basic_peanut_protein
+    type: basic
+    domain: food
+    name: Hydrolysed groundnut (peanut) protein
+    aliases: [hydrolysed groundnut protein, hydrolyzed groundnut protein, hydrolysed peanut protein, groundnut, peanut, peanuts]
+    role: Savoury flavouring made by breaking down peanut protein
+    body_effects:
+      - {text: "Peanuts are one of the 14 allergens that must be declared on labels; they can cause severe allergic reactions.", sources: [eu_fic_reg]}
+    regulation: []
+    concern: moderate
+    concern_reason: Major allergen.
+
+  - id: basic_hydrolysed_protein
+    type: basic
+    domain: food
+    name: Hydrolysed vegetable protein
+    aliases: [hydrolysed vegetable protein, hydrolyzed vegetable protein, hydrolysed soy protein, hydrolysed protein, hvp]
+    role: Savoury flavouring made by breaking down plant protein
+    body_effects:
+      - {text: "Acid-hydrolysed vegetable protein is a known source of 3-MCPD, a process contaminant assessed by EFSA.", sources: [efsa_3mcpd]}
+    regulation: []
+    concern: low
+    concern_reason: Low; contaminant limits apply.
+
+  - id: basic_starch
+    type: basic
+    domain: food
+    name: Starch (native)
+    aliases: [starch, corn starch, maize starch, potato starch, tapioca starch, rice starch, edible starch]
+    role: Thickener and bulking ingredient from plants
+    body_effects: []
+    regulation: []
+    concern: low
+    concern_reason: Ordinary food ingredient.
+
+  - id: basic_silicones
+    type: basic
+    domain: cosmetic
+    name: Silicones (dimethicone and related)
+    aliases: [dimethicone, amodimethicone, cyclopentasiloxane, cyclomethicone, dimethiconol, cyclohexasiloxane, cyclotetrasiloxane]
+    role: Smooth, silky feel and moisture barrier
+    body_effects:
+      - {text: "Silicones have low skin toxicity; restrictions on cyclic siloxanes (D4, D5) are mainly due to persistence in the environment.", sources: [cosing]}
+    regulation: []
+    concern: low
+    concern_reason: Low toxicity to people.
+
+  - id: chem_tio2_cosmetic
+    type: chemical
+    domain: cosmetic
+    name: Titanium dioxide (CI 77891)
+    codes: ["ci77891"]
+    aliases: [ci 77891, titanium dioxide]
+    role: White pigment and mineral UV filter
+    body_effects:
+      - {text: "Classified by IARC as possibly carcinogenic (Group 2B) when inhaled as a powder; this matters for loose powders and sprays, not creams.", sources: [iarc_list]}
+    regulation:
+      - {text: "Permitted colourant and UV filter in EU cosmetics, with restrictions on sprayable forms.", sources: [eu_cosmetics_reg]}
+    concern: low
+    concern_reason: Concern limited to inhalation of powders and sprays.
+
+  - id: chem_zpt
+    type: chemical
+    domain: cosmetic
+    name: Zinc pyrithione
+    aliases: [zinc pyrithione, pyrithione zinc]
+    role: Anti-dandruff and antifungal agent
+    body_effects:
+      - {text: "Classified in the EU as toxic for reproduction (CMR category 1B), which led to its ban in EU cosmetics from March 2022.", sources: [eu_cmr_2021]}
+    regulation:
+      - {text: "Banned in EU cosmetic products since 2022; still permitted in some other countries.", sources: [eu_cmr_2021]}
+    concern: high
+    concern_reason: Banned in EU cosmetics as a reproductive toxicant.
