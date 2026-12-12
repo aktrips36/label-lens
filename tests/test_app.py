@@ -9,7 +9,7 @@ APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
 def test_example_label_renders_cards():
     at = AppTest.from_file(APP, default_timeout=180).run()
-    at.toggle[0].set_value(False).run()  # evidence-only mode
+    at.toggle(key="use_llm").set_value(False).run()  # evidence-only mode
     analyze = next(b for b in at.button if b.label == "Analyze example")
     analyze.click().run()
     assert not at.exception
@@ -20,7 +20,7 @@ def test_example_label_renders_cards():
 
 def test_pasted_label_shows_import_badges():
     at = AppTest.from_file(APP, default_timeout=180).run()
-    at.toggle[0].set_value(False).run()
+    at.toggle(key="use_llm").set_value(False).run()
     at.text_area[0].set_value("Ingredients: Potato, Low Fat Cocoa Powder, Sugar, Salt").run()
     next(b for b in at.button if b.label.startswith("Analyze") and b.label != "Analyze example").click().run()
     assert not at.exception

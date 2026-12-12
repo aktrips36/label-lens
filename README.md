@@ -7,6 +7,10 @@ regulatory status, and **every claim is linked to an EFSA, WHO, IARC, FDA or EU 
 
 It works for food (E/INS codes, Indian FSSAI-style labels) and cosmetics (INCI names, CI colour codes).
 
+**Barcode scanner.** Scan or type a barcode to get the product's details, its **calories and nutrition**
+(food), and **prices reported by shoppers, grouped by country or by state**, with an optional currency
+conversion. The ingredient list from the database can then be decoded by the same pipeline.
+
 <table>
 <tr>
 <td width="50%"><b>Food:</b> "Class II Preservative (211)" is decoded to sodium benzoate, and "Dough Conditioner (223)" to sulphites, each with cited effects</td>
@@ -17,6 +21,8 @@ It works for food (E/INS codes, Indian FSSAI-style labels) and cosmetics (INCI n
 <td><img src="docs/screenshot-cosmetic.png" alt="LabelLens analysing a shampoo label"></td>
 </tr>
 </table>
+
+<p align="center"><img src="docs/screenshot-scanner.png" width="620" alt="Barcode scanner showing Nutella's calories and prices by French region"></p>
 
 > For information only, not medical advice. A hazard classification (for example IARC Group 2B)
 > describes how strong the evidence is, not the risk from normal use. The app explains this to the reader.
@@ -62,6 +68,24 @@ It works for food (E/INS codes, Indian FSSAI-style labels) and cosmetics (INCI n
                                             ▼
              LLM (gpt-oss-120b, Groq, JSON mode) ──► citation validator ──► Streamlit UI
 ```
+
+### Barcode scanner
+
+```
+ photo / camera ──► zxing-cpp (local) ──► EAN/UPC, check digit verified
+                                              │
+          ┌───────────────────────────────────┼─────────────────────────────────┐
+          ▼                                   ▼                                 ▼
+ Open Food Facts / Open Beauty Facts    Open Prices (shopper reports      ingredient list ──► decoder
+ name, brand, nutrition per 100 g/ml    with receipt or price-tag photo)
+ and per serving, Nutri-Score, NOVA          │
+                                              ├─► state: store's OpenStreetMap record (Nominatim, cached)
+                                              └─► comparison: ECB reference rates (Frankfurter)
+```
+
+No number is invented. If a source has no value, the app says so ("not given", "no ECB rate", "state not
+recorded"). The only calculated values are labelled: kcal from kJ (÷ 4.184) when kcal is missing,
+whole-pack energy (not shown for multipacks) and currency conversion.
 
 ## Results
 
@@ -128,7 +152,7 @@ Docker: `docker build -t labellens . && docker run -p 8501:8501 --env-file .env 
 Tests and evaluation:
 
 ```bash
-pytest                                    # 33 tests, including a headless UI test (no API calls)
+pytest                                    # 53 tests, offline (network calls are mocked), including a headless UI test (no API calls)
 python eval/run_eval.py retrieval         # offline
 python eval/run_eval.py resolution        # offline, with and without the imports
 python eval/run_eval.py coverage          # offline, on eval/real_labels.jsonl
@@ -150,6 +174,7 @@ src/labellens/
   explainer.py             evidence building, LLM prompting, citation validation
   llm.py                   Groq vision and JSON chat calls
   pipeline.py              end-to-end analyze_text / analyze_image
+  scanner.py               barcode decoding, product + nutrition, prices by country/state
 data/curated/knowledge.yaml  75 hand-written entries, each claim citing a source
 eval/                      test sets, evaluation runner, results
 tests/                     unit, integration and UI tests
@@ -160,6 +185,7 @@ tests/                     unit, integration and UI tests
 - [Open Food Facts additives taxonomy](https://world.openfoodfacts.org/) (ODbL): E-numbers, classes, EFSA evaluation links, ADI and overexposure flags
 - [Open Beauty Facts ingredients taxonomy](https://world.openbeautyfacts.org/) (ODbL), built from the EU [CosIng](https://ec.europa.eu/growth/tools-databases/cosing/) inventory: INCI names, functions and EU Cosmetics Regulation annex entries. Each fact links to the ingredient's CosIng page and states the record date, because some records are out of date (for example, the zinc pyrithione record predates the 2022 EU ban). Curated entries always take priority.
 - [Open Food Facts ingredients taxonomy](https://world.openfoodfacts.org/) (ODbL): ordinary food ingredients and their parent categories
+- Barcode scanner: [Open Food Facts](https://world.openfoodfacts.org/) / [Open Beauty Facts](https://world.openbeautyfacts.org/) product API (ODbL), [Open Prices](https://prices.openfoodfacts.org/) (ODbL), [OpenStreetMap Nominatim](https://nominatim.org/) (store states, at most 1 request per second, cached), [Frankfurter](https://frankfurter.dev/) (ECB reference rates). Barcodes are decoded locally with [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp).
 - `eval/real_labels.jsonl`: ingredient lists from Open Food Facts / Open Beauty Facts products (ODbL), with a link to each product
 - Curated entries cite primary sources: EFSA scientific opinions, WHO fact sheets and guidelines, the IARC classification list, US FDA pages, EU regulations (1333/2008, 1334/2008, 1169/2011, 1223/2009 and later amendments), peer-reviewed studies (McCann 2007, Chassaing 2015, Matta 2020)
 
@@ -167,4 +193,6 @@ tests/                     unit, integration and UI tests
 
 - Health effects come only from the 799 curated and additive entries. The imported ingredients add identification, function and EU regulatory status, but most have no hazard data, so the app shows *No concern data* rather than implying they are safe. Ingredients that are still unmatched (9.8% on real products) are shown as *not found* rather than guessed.
 - The resolution test labels were written for this project. Real products are used for the coverage test, but their ingredient text comes from the database, not from photos taken for this project.
+- Price coverage depends on shoppers. Products popular in France have hundreds of reports, but many Indian products have none or only a few. The app shows the number of reports and their dates instead of an estimate.
+- Product and nutrition data are crowd-sourced, so occasional errors in the database (a typo in a name, a broken line in an ingredient list) appear as they are. The ingredient list can be edited before decoding.
 - Concern levels reflect regulatory and hazard data, not the amount in a specific product, because labels don't state it.
