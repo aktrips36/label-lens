@@ -106,7 +106,9 @@ def build_evidence(resolutions: list[Resolution]) -> list[Evidence]:
 
 
 def _concern_reason(res: Resolution) -> str:
-    docs = [d for d in res.all_docs() if d.concern == res.concern and d.concern_reason]
+    # Prefer the reason of a disclosed chemical ("211" -> benzoate) over the generic category reason.
+    disclosed = [d for r in res.disclosed for d in r.all_docs()]
+    docs = [d for d in disclosed + res.all_docs() if d.concern == res.concern and d.concern_reason]
     return docs[0].concern_reason if docs else "Not found in the knowledge base."
 
 

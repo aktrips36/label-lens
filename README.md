@@ -7,6 +7,17 @@ regulatory status, and **every claim is linked to an EFSA, WHO, IARC, FDA or EU 
 
 It works for food (E/INS codes, Indian FSSAI-style labels) and cosmetics (INCI names, CI colour codes).
 
+<table>
+<tr>
+<td width="50%"><b>Food:</b> "Class II Preservative (211)" is decoded to sodium benzoate, and "Dough Conditioner (223)" to sulphites, each with cited effects</td>
+<td width="50%"><b>Cosmetics:</b> ingredients banned in the EU, such as zinc pyrithione, and formaldehyde releasers are flagged as high concern</td>
+</tr>
+<tr>
+<td><img src="docs/screenshot-food.png" alt="LabelLens analysing a biscuit label"></td>
+<td><img src="docs/screenshot-cosmetic.png" alt="LabelLens analysing a shampoo label"></td>
+</tr>
+</table>
+
 > For information only, not medical advice. A hazard classification (for example IARC Group 2B)
 > describes how strong the evidence is, not the risk from normal use. The app explains this to the reader.
 
